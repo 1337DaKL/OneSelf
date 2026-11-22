@@ -1,0 +1,25 @@
+#pragma code_page(65001)
+// Resource cua module Kho mat khau (file UTF-8). Dai ID: 7000-7999 (resource), 39000-39999 (lenh).
+
+#include "VaultRes.h"
+#include "afxres.h"
+
+LANGUAGE 9, 1
+
+IDI_VAULT               RCDATA       "res\\Vault.ico"
+
+IDD_VAULT_CHANGE DIALOGEX 0, 0, 260, 110
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Đổi mật khẩu chủ"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "Mật khẩu chủ hiện tại",IDC_STATIC,7,10,85,8
+    EDITTEXT        IDC_VC_OLD,95,7,158,14,ES_PASSWORD | ES_AUTOHSCROLL
+    LTEXT           "Mật khẩu chủ mới",IDC_STATIC,7,28,85,8
+    EDITTEXT        IDC_VC_NEW,95,25,158,14,ES_PASSWORD | ES_AUTOHSCROLL
+    LTEXT           "Nhập lại mật khẩu mới",IDC_STATIC,7,46,85,8
+    EDITTEXT        IDC_VC_CONFIRM,95,43,158,14,ES_PASSWORD | ES_AUTOHSCROLL
+    LTEXT           "Toàn bộ mục sẽ được mã hóa lại bằng khóa mới. Hãy nhớ mật khẩu mới — không có cách khôi phục.",IDC_STATIC,7,62,246,18
+    DEFPUSHBUTTON   "Đổi",IDOK,149,89,50,14
+    PUSHBUTTON      "Hủy",IDCANCEL,203,89,50,14
+END

@@ -1,0 +1,37 @@
+#pragma code_page(65001)
+// Resource cua module Lich (file UTF-8). Dai ID: 9000-9999 (resource), 41000-41999 (lenh).
+
+#include "CalendarRes.h"
+#include "afxres.h"
+
+LANGUAGE 9, 1
+
+IDI_CALENDAR            RCDATA       "res\\Calendar.ico"
+
+IDD_CAL_EVENT DIALOGEX 0, 0, 300, 196
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Ngày đặc biệt"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "Tên *",IDC_STATIC,7,10,55,8
+    EDITTEXT        IDC_CE_TITLE,66,7,227,14,ES_AUTOHSCROLL
+    CONTROL         "Một lần",IDC_CE_ONCE,"Button",BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,66,27,45,10
+    CONTROL         "Hằng năm (dương lịch)",IDC_CE_YEARLY,"Button",BS_AUTORADIOBUTTON,114,27,90,10
+    CONTROL         "Hằng năm (âm lịch)",IDC_CE_LUNAR,"Button",BS_AUTORADIOBUTTON,208,27,85,10
+    LTEXT           "Ngày (dương)",IDC_STATIC,7,46,55,8
+    CONTROL         "",IDC_CE_DATE,"SysDateTimePick32",DTS_RIGHTALIGN | WS_TABSTOP,66,43,90,14
+    LTEXT           "Âm lịch: ngày",IDC_STATIC,7,64,55,8
+    EDITTEXT        IDC_CE_LDAY,66,61,30,14,ES_NUMBER
+    LTEXT           "tháng",IDC_STATIC,100,64,22,8
+    EDITTEXT        IDC_CE_LMONTH,124,61,30,14,ES_NUMBER
+    LTEXT           "",IDC_CE_LINFO,160,64,133,18,SS_NOPREFIX
+    LTEXT           "Nhóm",IDC_STATIC,7,86,55,8
+    COMBOBOX        IDC_CE_CATEGORY,66,83,120,120,CBS_DROPDOWN | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Nhắc trước",IDC_STATIC,7,104,55,8
+    EDITTEXT        IDC_CE_REMIND,66,101,30,14,ES_NUMBER
+    LTEXT           "ngày (luôn nhắc cả đúng ngày và hôm trước)",IDC_STATIC,100,104,193,8
+    LTEXT           "Ghi chú",IDC_STATIC,7,122,55,8
+    EDITTEXT        IDC_CE_NOTE,66,119,227,34,ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN | WS_VSCROLL
+    DEFPUSHBUTTON   "Lưu",IDOK,189,175,50,14
+    PUSHBUTTON      "Hủy",IDCANCEL,243,175,50,14
+END

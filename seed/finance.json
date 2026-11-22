@@ -1,0 +1,85 @@
+{
+  "format": "oneself-data",
+  "formatVersion": 1,
+  "exportedAt": "2026-11-20T00:00:00",
+  "app": "OneSelf seed",
+  "modules": {
+    "finance": {
+      "dataVersion": 1,
+      "data": {
+        "currency": "VND",
+        "funds": [
+          { "id": "vi-chinh", "name": "Ví chính", "kind": "wallet", "color": "#5F6368", "openingBalance": 0,        "openingDate": "2026-11-01" },
+          { "id": "du-phong", "name": "Dự phòng", "kind": "saving", "color": "#D93025", "openingBalance": 10000000, "openingDate": "2026-11-01", "target": 30000000 },
+          { "id": "hoc",      "name": "Học",      "kind": "saving", "color": "#1A73E8", "openingBalance": 0,        "openingDate": "2026-11-01" },
+          { "id": "pc",       "name": "PC",       "kind": "saving", "color": "#9334E6", "openingBalance": 0,        "openingDate": "2026-11-01" },
+          { "id": "tich-luy", "name": "Tích lũy", "kind": "saving", "color": "#188038", "openingBalance": 0,        "openingDate": "2026-11-01" }
+        ],
+        "incomeSources": [
+          {
+            "id": "luong",
+            "name": "Lương",
+            "kind": "salary",
+            "fund": "vi-chinh",
+            "rates": [ { "from": "2026-11-01", "amount": 19000000 } ]
+          }
+        ],
+        "budgetItems": [
+          { "id": "sinh-hoat", "name": "Sinh hoạt", "amounts": [ { "from": "2026-11-01", "amount": 5000000 } ] },
+          { "id": "nguoi-yeu", "name": "Người yêu", "amounts": [ { "from": "2026-11-01", "amount": 2000000 } ] },
+          { "id": "bo-me",     "name": "Bố mẹ",     "amounts": [ { "from": "2026-11-01", "amount": 1000000 } ] },
+          { "id": "ca-nhan",   "name": "Cá nhân",   "amounts": [ { "from": "2026-11-01", "amount": 1000000 } ] },
+          {
+            "id": "de-danh",
+            "name": "Để dành",
+            "amounts": [ { "from": "2026-11-01", "amount": 10000000 } ],
+            "allocations": [ { "fund": "tich-luy", "mode": "remainder" } ]
+          }
+        ],
+        "savingsPlans": [
+          {
+            "id": "tl-tong",
+            "name": "Kế hoạch tích lũy (mọi quỹ tiết kiệm)",
+            "scope": "all_saving",
+            "color": "#188038",
+            "points": [
+              { "date": "2026-11-01", "amount": 10000000 },
+              { "date": "2026-12-31", "amount": 13500000 },
+              { "date": "2027-03-31", "amount": 43500000 },
+              { "date": "2027-06-30", "amount": 73500000 },
+              { "date": "2027-09-30", "amount": 103500000 },
+              { "date": "2027-12-31", "amount": 133500000 },
+              { "date": "2028-03-31", "amount": 163500000 },
+              { "date": "2028-06-30", "amount": 193500000 },
+              { "date": "2028-09-30", "amount": 223500000 },
+              { "date": "2028-12-31", "amount": 253500000 },
+              { "date": "2029-03-31", "amount": 283500000 },
+              { "date": "2029-06-30", "amount": 313500000 },
+              { "date": "2029-09-30", "amount": 343500000 },
+              { "date": "2029-12-31", "amount": 373500000 }
+            ]
+          }
+        ],
+        "plannedExpenses": [
+          {
+            "id": "ram",
+            "title": "RAM",
+            "estimated": 6500000,
+            "max": 6500000,
+            "due": "2026-11-27",
+            "fund": "pc",
+            "link": "planner:item:ms-ram"
+          },
+          {
+            "id": "pc-build",
+            "title": "Build PC",
+            "due": "2027-09",
+            "fund": "pc",
+            "link": "planner:item:g-pc"
+          }
+        ],
+        "transactions": []
+      }
+    }
+  }
+}

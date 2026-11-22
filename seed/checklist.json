@@ -1,0 +1,30 @@
+{
+  "format": "oneself-data",
+  "formatVersion": 1,
+  "exportedAt": "2026-11-20T00:00:00",
+  "app": "OneSelf seed",
+  "modules": {
+    "checklist": {
+      "dataVersion": 1,
+      "settings": {
+        "remind.morning.enabled": true,
+        "remind.morning.time": "07:30",
+        "remind.evening.enabled": true,
+        "remind.evening.time": "21:00",
+        "remind.items.enabled": true
+      },
+      "data": {
+        "items": [
+          { "id": "english-30",  "title": "Học tiếng Anh ít nhất 30 phút", "repeat": "daily", "due": "21:30",
+            "note": "Ghi lại buổi học ở tab Học tập để giữ chuỗi ngày" },
+          { "id": "log-expense", "title": "Ghi chép chi tiêu trong ngày", "repeat": "daily", "due": "22:00" },
+          { "id": "read-plan",   "title": "Xem lại kế hoạch & việc ngày mai", "repeat": "daily" },
+          { "id": "exercise",    "title": "Tập thể dục 30 phút", "repeat": "weekly", "days": ["T2", "T4", "T6"] },
+          { "id": "sleep",       "title": "Đi ngủ trước 23:30", "repeat": "daily" },
+          { "id": "week-review", "title": "Tổng kết tuần", "repeat": "weekly", "days": ["CN"], "due": "20:00" }
+        ],
+        "checks": []
+      }
+    }
+  }
+}

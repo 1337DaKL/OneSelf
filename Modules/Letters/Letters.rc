@@ -1,0 +1,10 @@
+#pragma code_page(65001)
+// Resource cua module Thu gui chinh minh (file UTF-8). Dai ID: 11000-11999 (resource), 43000-43999 (lenh).
+
+#include "LettersRes.h"
+#include "afxres.h"
+
+LANGUAGE 9, 1
+
+// Icon module nhúng dạng RCDATA (xem Core/Sdk/ResourceIcon.h).
+IDI_LETTERS             RCDATA       "res\Letters.ico"

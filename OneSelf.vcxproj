@@ -1,0 +1,440 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{8FD1EB20-AFE5-3711-A770-3F88E31F70D9}</ProjectGuid>
+    <Keyword>MFCProj</Keyword>
+    <RootNamespace>OneSelf</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>Dynamic</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>Dynamic</UseOfMfc>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)third_party;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 /Zc:__cplusplus %(AdditionalOptions)</AdditionalOptions>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+    <ResourceCompile>
+      <Culture>0x0409</Culture>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <PostBuildEvent>
+      <Command>if exist "$(ProjectDir)seed" xcopy /Y /I /E /Q "$(ProjectDir)seed" "$(OutDir)seed\" &gt;nul</Command>
+      <Message>Sao chép dữ liệu mẫu (seed) cạnh file exe</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <PreprocessorDefinitions>_WINDOWS;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>_WINDOWS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
+
+  <!-- ===================== Vỏ ứng dụng (App) ===================== -->
+  <ItemGroup>
+    <ClInclude Include="Core\Services\UserProfile.h" />
+    <ClInclude Include="Core\Services\CrashHandler.h" />
+    <ClInclude Include="Modules\Finance\Service\DepositStore.h" />
+    <ClInclude Include="Modules\Finance\Model\Deposit.h" />
+    <ClInclude Include="Core\Services\ReminderScheduler.h" />
+    <ClInclude Include="framework.h" />
+    <ClInclude Include="pch.h" />
+    <ClInclude Include="targetver.h" />
+    <ClInclude Include="Resource.h" />
+    <ClInclude Include="OneSelf.h" />
+    <ClInclude Include="MainFrm.h" />
+    <ClInclude Include="ModuleChildFrm.h" />
+    <ClInclude Include="NavPane.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Core\Services\CrashHandler.cpp" />
+    <ClCompile Include="Modules\Finance\Service\DepositStore.cpp" />
+    <ClCompile Include="Core\Services\ReminderScheduler.cpp" />
+    <ClCompile Include="pch.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="OneSelf.cpp" />
+    <ClCompile Include="MainFrm.cpp" />
+    <ClCompile Include="ModuleChildFrm.cpp" />
+    <ClCompile Include="NavPane.cpp" />
+  </ItemGroup>
+
+  <!-- ===================== Core/Sdk: API công khai cho module ===================== -->
+  <ItemGroup>
+    <ClInclude Include="Core\Sdk\ChartModel.h" />
+    <ClInclude Include="Core\Sdk\Dashboard.h" />
+    <ClInclude Include="Core\Sdk\DataPort.h" />
+    <ClInclude Include="Core\Sdk\Date.h" />
+    <ClInclude Include="Core\Sdk\Errors.h" />
+    <ClInclude Include="Core\Sdk\IChangeLog.h" />
+    <ClInclude Include="Core\Sdk\IChartView.h" />
+    <ClInclude Include="Core\Sdk\ICoreServices.h" />
+    <ClInclude Include="Core\Sdk\IDatabase.h" />
+    <ClInclude Include="Core\Sdk\IEntityResolver.h" />
+    <ClInclude Include="Core\Sdk\IEventBus.h" />
+    <ClInclude Include="Core\Sdk\ILogger.h" />
+    <ClInclude Include="Core\Sdk\IModule.h" />
+    <ClInclude Include="Core\Sdk\IModuleView.h" />
+    <ClInclude Include="Core\Sdk\INotifier.h" />
+    <ClInclude Include="Core\Sdk\IReminderService.h" />
+    <ClInclude Include="Core\Sdk\ISettings.h" />
+    <ClInclude Include="Core\Sdk\IUiServices.h" />
+    <ClInclude Include="Core\Sdk\Json.h" />
+    <ClInclude Include="Core\Sdk\JsonReader.h" />
+    <ClInclude Include="Core\Sdk\Migration.h" />
+    <ClInclude Include="Core\Sdk\ModuleRegistration.h" />
+    <ClInclude Include="Core\Sdk\SdkVersion.h" />
+    <ClInclude Include="Core\Sdk\Text.h" />
+    <ClInclude Include="Core\Sdk\ViewTypes.h" />
+  </ItemGroup>
+
+  <!-- ===================== Core: cài đặt lõi ===================== -->
+  <ItemGroup>
+    <ClInclude Include="Core\Data\MigrationRunner.h" />
+    <ClInclude Include="Core\Data\SqliteDatabase.h" />
+    <ClInclude Include="Core\Registry\ModuleRegistry.h" />
+    <ClInclude Include="Core\Services\AppPaths.h" />
+    <ClInclude Include="Core\Services\ChangeLog.h" />
+    <ClInclude Include="Core\Services\CoreHost.h" />
+    <ClInclude Include="Core\Services\EntityResolver.h" />
+    <ClInclude Include="Core\Services\EventBus.h" />
+    <ClInclude Include="Core\Services\IShell.h" />
+    <ClInclude Include="Core\Services\JsonPortService.h" />
+    <ClInclude Include="Core\Services\Logger.h" />
+    <ClInclude Include="Core\Services\ModuleContext.h" />
+    <ClInclude Include="Core\Services\ReminderStore.h" />
+    <ClInclude Include="Core\Services\SettingsStore.h" />
+    <ClInclude Include="Core\UI\DashboardView.h" />
+    <ClInclude Include="Core\Services\DailyQuote.h" />
+    <ClInclude Include="Core\UI\ChartCtrl.h" />
+    <ClInclude Include="Core\UI\ChartRenderer.h" />
+    <ClInclude Include="Core\UI\SettingsSheet.h" />
+    <ClInclude Include="Core\UI\DataPortDlgs.h" />
+    <ClInclude Include="Core\Sdk\Color.h" />
+    <ClInclude Include="Core\Sdk\Lookup.h" />
+    <ClInclude Include="Core\Sdk\Money.h" />
+    <ClInclude Include="Core\Sdk\ResourceIcon.h" />
+    <ClInclude Include="Core\UI\LookupEditorDlg.h" />
+    <ClInclude Include="Core\UI\HistoryDlg.h" />
+    <ClInclude Include="Core\UI\MessageDlg.h" />
+    <ClInclude Include="Core\UI\StartupPanel.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Core\Data\MigrationRunner.cpp" />
+    <ClCompile Include="Core\Data\SqliteDatabase.cpp" />
+    <ClCompile Include="Core\Registry\ModuleRegistry.cpp" />
+    <ClCompile Include="Core\Services\AppPaths.cpp" />
+    <ClCompile Include="Core\Services\ChangeLog.cpp" />
+    <ClCompile Include="Core\Services\CoreHost.cpp" />
+    <ClCompile Include="Core\Services\EntityResolver.cpp" />
+    <ClCompile Include="Core\Services\EventBus.cpp" />
+    <ClCompile Include="Core\Services\JsonPortService.cpp" />
+    <ClCompile Include="Core\Services\Logger.cpp" />
+    <ClCompile Include="Core\Services\ModuleContext.cpp" />
+    <ClCompile Include="Core\Services\ReminderStore.cpp" />
+    <ClCompile Include="Core\Services\SettingsStore.cpp" />
+    <ClCompile Include="Core\UI\DashboardView.cpp" />
+    <ClCompile Include="Core\Services\DailyQuote.cpp" />
+    <ClCompile Include="Core\UI\ChartCtrl.cpp" />
+    <ClCompile Include="Core\UI\ChartRenderer.cpp" />
+    <ClCompile Include="Core\UI\SettingsSheet.cpp" />
+    <ClCompile Include="Core\UI\DataPortDlgs.cpp" />
+    <ClCompile Include="Core\UI\LookupEditorDlg.cpp" />
+    <ClCompile Include="Core\UI\HistoryDlg.cpp" />
+    <ClCompile Include="Core\UI\MessageDlg.cpp" />
+    <ClCompile Include="Core\UI\StartupPanel.cpp" />
+  </ItemGroup>
+
+  <!-- ===================== Thư viện ngoài ===================== -->
+  <ItemGroup>
+    <ClInclude Include="third_party\sqlite\sqlite3.h" />
+    <ClInclude Include="third_party\nlohmann\json.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="third_party\sqlite\sqlite3.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CompileAs>CompileAsC</CompileAs>
+      <SDLCheck>false</SDLCheck>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <PreprocessorDefinitions>SQLITE_DQS=0;SQLITE_DEFAULT_FOREIGN_KEYS=1;SQLITE_OMIT_DEPRECATED;SQLITE_THREADSAFE=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemGroup>
+
+  <!-- ===================== Resource ===================== -->
+  <ItemGroup>
+    <ResourceCompile Include="OneSelf.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="res\OneSelf.rc2" />
+    <None Include="docs\ARCHITECTURE.md" />
+    <None Include="docs\BUILD.md" />
+    <None Include="seed\study.json" />
+    <None Include="seed\finance.json" />
+    <None Include="seed\plan_2026_2029.json" />
+    <None Include="tools\check_deps.ps1" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="res\OneSelf.ico" />
+  </ItemGroup>
+
+  <!-- ===================== Modules (mỗi module thêm một ItemGroup riêng) ===================== -->
+  <!-- Module Kế hoạch (Planner) -->
+  <ItemGroup>
+    <ClInclude Include="Modules\Planner\PlannerRes.h" />
+    <ClInclude Include="Modules\Planner\PlannerMigrations.h" />
+    <ClInclude Include="Modules\Planner\Json\PlannerJson.h" />
+    <ClInclude Include="Modules\Planner\Model\PlannerTypes.h" />
+    <ClInclude Include="Modules\Planner\Repo\PlannerRepository.h" />
+    <ClInclude Include="Modules\Planner\Service\PlannerService.h" />
+    <ClInclude Include="Modules\Planner\Views\PlannerControls.h" />
+    <ClInclude Include="Modules\Planner\Views\PlannerDialogs.h" />
+    <ClInclude Include="Modules\Planner\Views\PlannerView.h" />
+    <ClInclude Include="Modules\Planner\Views\PlanListView.h" />
+    <ClCompile Include="Modules\Planner\PlannerModule.cpp" />
+    <ClCompile Include="Modules\Planner\PlannerMigrations.cpp" />
+    <ClCompile Include="Modules\Planner\Json\PlannerJson.cpp" />
+    <ClCompile Include="Modules\Planner\Model\PlannerTypes.cpp" />
+    <ClCompile Include="Modules\Planner\Repo\PlannerRepository.cpp" />
+    <ClCompile Include="Modules\Planner\Service\PlannerService.cpp" />
+    <ClCompile Include="Modules\Planner\Views\PlannerControls.cpp" />
+    <ClCompile Include="Modules\Planner\Views\TimelineCtrl.cpp" />
+    <ClCompile Include="Modules\Planner\Views\PlannerDialogs.cpp" />
+    <ClCompile Include="Modules\Planner\Views\PlannerView.cpp" />
+    <ClCompile Include="Modules\Planner\Views\PlanListView.cpp" />
+    <ResourceCompile Include="Modules\Planner\Planner.rc" />
+    <Image Include="Modules\Planner\res\Planner.ico" />
+  </ItemGroup>
+
+  <!-- Module Tài chính (Finance) -->
+  <ItemGroup>
+    <ClInclude Include="Modules\Finance\FinanceRes.h" />
+    <ClInclude Include="Modules\Finance\FinanceMigrations.h" />
+    <ClInclude Include="Modules\Finance\Model\FinanceTypes.h" />
+    <ClInclude Include="Modules\Finance\Repo\FinanceRepository.h" />
+    <ClInclude Include="Modules\Finance\Service\FinanceService.h" />
+    <ClInclude Include="Modules\Finance\Json\FinanceJson.h" />
+    <ClInclude Include="Modules\Finance\Views\FinanceDialogs.h" />
+    <ClInclude Include="Modules\Finance\Views\FinanceView.h" />
+    <ClCompile Include="Modules\Finance\FinanceModule.cpp" />
+    <ClCompile Include="Modules\Finance\FinanceMigrations.cpp" />
+    <ClCompile Include="Modules\Finance\Model\FinanceTypes.cpp" />
+    <ClCompile Include="Modules\Finance\Repo\FinanceRepository.cpp" />
+    <ClCompile Include="Modules\Finance\Service\FinanceService.cpp" />
+    <ClCompile Include="Modules\Finance\Json\FinanceJson.cpp" />
+    <ClCompile Include="Modules\Finance\Views\FinanceDialogs.cpp" />
+    <ClCompile Include="Modules\Finance\Views\FinanceView.cpp" />
+    <ResourceCompile Include="Modules\Finance\Finance.rc" />
+    <None Include="Modules\Finance\res\Finance.ico" />
+  </ItemGroup>
+
+  <!-- Module Học tập (Study) -->
+  <ItemGroup>
+    <ClInclude Include="Modules\Study\StudyRes.h" />
+    <ClInclude Include="Modules\Study\StudyMigrations.h" />
+    <ClInclude Include="Modules\Study\Model\StudyTypes.h" />
+    <ClInclude Include="Modules\Study\Service\StudyService.h" />
+    <ClInclude Include="Modules\Study\Json\StudyJson.h" />
+    <ClInclude Include="Modules\Study\Views\StudyDialogs.h" />
+    <ClInclude Include="Modules\Study\Views\StudyView.h" />
+    <ClInclude Include="Modules\Study\Views\StudyTimer.h" />
+    <ClCompile Include="Modules\Study\StudyModule.cpp" />
+    <ClCompile Include="Modules\Study\StudyMigrations.cpp" />
+    <ClCompile Include="Modules\Study\Model\StudyTypes.cpp" />
+    <ClCompile Include="Modules\Study\Service\StudyService.cpp" />
+    <ClCompile Include="Modules\Study\Json\StudyJson.cpp" />
+    <ClCompile Include="Modules\Study\Views\StudyDialogs.cpp" />
+    <ClCompile Include="Modules\Study\Views\StudyView.cpp" />
+    <ClCompile Include="Modules\Study\Views\StudyTimer.cpp" />
+    <ResourceCompile Include="Modules\Study\Study.rc" />
+    <None Include="Modules\Study\res\Study.ico" />
+  </ItemGroup>
+
+  <!-- Module Checklist -->
+  <ItemGroup>
+    <ClInclude Include="Modules\Checklist\ChecklistRes.h" />
+    <ClInclude Include="Modules\Checklist\ChecklistMigrations.h" />
+    <ClInclude Include="Modules\Checklist\Service\ChecklistService.h" />
+    <ClInclude Include="Modules\Checklist\Json\ChecklistJson.h" />
+    <ClInclude Include="Modules\Checklist\Views\ChecklistDialogs.h" />
+    <ClInclude Include="Modules\Checklist\Views\ChecklistView.h" />
+    <ClCompile Include="Modules\Checklist\ChecklistModule.cpp" />
+    <ClCompile Include="Modules\Checklist\ChecklistMigrations.cpp" />
+    <ClCompile Include="Modules\Checklist\Service\ChecklistService.cpp" />
+    <ClCompile Include="Modules\Checklist\Json\ChecklistJson.cpp" />
+    <ClCompile Include="Modules\Checklist\Views\ChecklistDialogs.cpp" />
+    <ClCompile Include="Modules\Checklist\Views\ChecklistView.cpp" />
+    <ResourceCompile Include="Modules\Checklist\Checklist.rc" />
+    <None Include="Modules\Checklist\res\Checklist.ico" />
+  </ItemGroup>
+
+  <!-- Module Notes -->
+  <ItemGroup>
+    <ClInclude Include="Modules\Notes\NotesRes.h" />
+    <ClInclude Include="Modules\Notes\NotesRepository.h" />
+    <ClInclude Include="Modules\Notes\NotesView.h" />
+    <ClCompile Include="Modules\Notes\NotesModule.cpp" />
+    <ClCompile Include="Modules\Notes\NotesRepository.cpp" />
+    <ClCompile Include="Modules\Notes\NotesView.cpp" />
+    <ResourceCompile Include="Modules\Notes\Notes.rc" />
+    <None Include="Modules\Notes\res\Notes.ico" />
+  </ItemGroup>
+
+  <!-- Module Letters -->
+  <ItemGroup>
+    <ClInclude Include="Modules\Letters\LettersRes.h" />
+    <ClInclude Include="Modules\Letters\LettersRepository.h" />
+    <ClInclude Include="Modules\Letters\LettersView.h" />
+    <ClCompile Include="Modules\Letters\LettersModule.cpp" />
+    <ClCompile Include="Modules\Letters\LettersRepository.cpp" />
+    <ClCompile Include="Modules\Letters\LettersView.cpp" />
+    <ResourceCompile Include="Modules\Letters\Letters.rc" />
+    <None Include="Modules\Letters\res\Letters.ico" />
+  </ItemGroup>
+
+  <!-- Module DailyQuestion -->
+  <ItemGroup>
+    <ClInclude Include="Modules\DailyQuestion\DailyQRes.h" />
+    <ClInclude Include="Modules\DailyQuestion\DailyQRepository.h" />
+    <ClInclude Include="Modules\DailyQuestion\DailyQView.h" />
+    <ClCompile Include="Modules\DailyQuestion\DailyQModule.cpp" />
+    <ClCompile Include="Modules\DailyQuestion\DailyQRepository.cpp" />
+    <ClCompile Include="Modules\DailyQuestion\DailyQView.cpp" />
+    <ResourceCompile Include="Modules\DailyQuestion\DailyQ.rc" />
+    <None Include="Modules\DailyQuestion\res\DailyQ.ico" />
+  </ItemGroup>
+
+  <!-- Module Cloud (core) -->
+  <ItemGroup>
+    <ClInclude Include="Core\Sdk\Period.h" />
+    <ClInclude Include="Core\Services\Cloud\Bson.h" />
+    <ClCompile Include="Core\Services\Cloud\Bson.cpp" />
+    <ClInclude Include="Core\Services\Cloud\MongoClient.h" />
+    <ClCompile Include="Core\Services\Cloud\MongoClient.cpp" />
+  </ItemGroup>
+
+  <!-- Module CloudSync (core) -->
+  <ItemGroup>
+    <ClInclude Include="Core\Services\CloudSync.h" />
+    <ClCompile Include="Core\Services\CloudSync.cpp" />
+  </ItemGroup>
+
+  <!-- Module Vault -->
+  <ItemGroup>
+    <ClInclude Include="Modules\Vault\VaultRes.h" />
+    <ClInclude Include="Modules\Vault\VaultCrypto.h" />
+    <ClInclude Include="Modules\Vault\VaultStore.h" />
+    <ClInclude Include="Modules\Vault\VaultView.h" />
+    <ClCompile Include="Modules\Vault\VaultModule.cpp" />
+    <ClCompile Include="Modules\Vault\VaultCrypto.cpp" />
+    <ClCompile Include="Modules\Vault\VaultStore.cpp" />
+    <ClCompile Include="Modules\Vault\VaultView.cpp" />
+    <ResourceCompile Include="Modules\Vault\Vault.rc" />
+    <None Include="Modules\Vault\res\Vault.ico" />
+  </ItemGroup>
+
+  <!-- Module Meals -->
+  <ItemGroup>
+    <ClInclude Include="Modules\Meals\MealsRes.h" />
+    <ClInclude Include="Modules\Meals\MealsService.h" />
+    <ClInclude Include="Modules\Meals\MealsView.h" />
+    <ClCompile Include="Modules\Meals\MealsModule.cpp" />
+    <ClCompile Include="Modules\Meals\MealsService.cpp" />
+    <ClCompile Include="Modules\Meals\MealsView.cpp" />
+    <ResourceCompile Include="Modules\Meals\Meals.rc" />
+    <None Include="Modules\Meals\res\Meals.ico" />
+  </ItemGroup>
+
+  <!-- Module Calendar -->
+  <ItemGroup>
+    <ClInclude Include="Modules\Calendar\CalendarRes.h" />
+    <ClInclude Include="Modules\Calendar\LunarCalendar.h" />
+    <ClInclude Include="Modules\Calendar\CalendarService.h" />
+    <ClInclude Include="Modules\Calendar\CalendarView.h" />
+    <ClCompile Include="Modules\Calendar\CalendarModule.cpp" />
+    <ClCompile Include="Modules\Calendar\LunarCalendar.cpp" />
+    <ClCompile Include="Modules\Calendar\CalendarService.cpp" />
+    <ClCompile Include="Modules\Calendar\CalendarView.cpp" />
+    <ResourceCompile Include="Modules\Calendar\Calendar.rc" />
+    <None Include="Modules\Calendar\res\Calendar.ico" />
+  </ItemGroup>
+
+  <!-- Module Journal -->
+  <ItemGroup>
+    <ClInclude Include="Modules\Journal\JournalRes.h" />
+    <ClCompile Include="Modules\Journal\JournalModule.cpp" />
+    <ResourceCompile Include="Modules\Journal\Journal.rc" />
+    <None Include="Modules\Journal\res\Journal.ico" />
+  </ItemGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

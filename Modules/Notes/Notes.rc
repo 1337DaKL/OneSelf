@@ -1,0 +1,10 @@
+#pragma code_page(65001)
+// Resource cua module Ghi chu (file UTF-8). Dai ID: 5000-5999 (resource), 37000-37999 (lenh).
+
+#include "NotesRes.h"
+#include "afxres.h"
+
+LANGUAGE 9, 1
+
+// Icon module nhúng dạng RCDATA (xem Core/Sdk/ResourceIcon.h).
+IDI_NOTES               RCDATA       "res\\Notes.ico"

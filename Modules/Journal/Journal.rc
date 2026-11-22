@@ -1,0 +1,9 @@
+#pragma code_page(65001)
+// Resource cua module Nhat ky (file UTF-8). Dai ID: 10000-10999 (resource), 42000-42999 (lenh).
+
+#include "JournalRes.h"
+#include "afxres.h"
+
+LANGUAGE 9, 1
+
+IDI_JOURNAL             RCDATA       "res\\Journal.ico"

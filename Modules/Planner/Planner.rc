@@ -1,0 +1,137 @@
+#pragma code_page(65001)
+// Resource cua module Ke hoach (file UTF-8). Dai ID: 2000-2999 (resource), 34000-34999 (lenh).
+
+#include "PlannerRes.h"
+#include "afxres.h"
+
+LANGUAGE 9, 1
+
+// Icon module nhúng dạng RCDATA (xem Core/Sdk/ResourceIcon.h: ICON trong nhiều .rc sẽ trùng số).
+IDI_PLANNER             RCDATA       "res\\Planner.ico"
+
+/////////////////////////////////////////////////////////////////////////////
+// Thêm / sửa mục
+
+IDD_PLANNER_ITEM DIALOGEX 0, 0, 310, 300
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Mục kế hoạch"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "",IDC_PI_PARENT_INFO,7,7,296,10,SS_NOPREFIX | SS_ENDELLIPSIS
+    LTEXT           "Tiêu đề *",IDC_STATIC,7,25,60,8
+    EDITTEXT        IDC_PI_TITLE,72,22,231,14,ES_AUTOHSCROLL
+    LTEXT           "Loại",IDC_STATIC,7,43,60,8
+    COMBOBOX        IDC_PI_KIND,72,40,95,120,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Trạng thái",IDC_STATIC,175,43,40,8
+    COMBOBOX        IDC_PI_STATUS,218,40,85,120,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Ưu tiên",IDC_STATIC,7,61,60,8
+    COMBOBOX        IDC_PI_PRIORITY,72,58,95,120,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Trọng số",IDC_STATIC,175,61,40,8
+    EDITTEXT        IDC_PI_WEIGHT,218,58,40,14,ES_AUTOHSCROLL
+    CONTROL         "Bắt đầu",IDC_PI_HAS_START,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,79,62,10
+    CONTROL         "",IDC_PI_START,"SysDateTimePick32",DTS_RIGHTALIGN | WS_TABSTOP,72,76,95,14
+    COMBOBOX        IDC_PI_START_PREC,175,76,60,100,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "Hạn",IDC_PI_HAS_DUE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,97,62,10
+    CONTROL         "",IDC_PI_DUE,"SysDateTimePick32",DTS_RIGHTALIGN | WS_TABSTOP,72,94,95,14
+    COMBOBOX        IDC_PI_DUE_PREC,175,94,60,100,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "Tiến độ tự nhập",IDC_PI_HAS_PROGRESS,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,115,64,10
+    EDITTEXT        IDC_PI_PROGRESS,72,112,40,14,ES_AUTOHSCROLL | ES_NUMBER
+    CONTROL         "",IDC_PI_PROGRESS_SPIN,"msctls_updown32",UDS_SETBUDDYINT | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_ARROWKEYS | UDS_NOTHOUSANDS,112,112,10,14
+    LTEXT           "% (khi mục không có mục con)",IDC_STATIC,118,115,150,8
+    LTEXT           "Nhãn / mảng",IDC_STATIC,7,133,60,8
+    LISTBOX         IDC_PI_TAGS,72,131,231,44,LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP | WS_BORDER
+    LTEXT           "Tiêu chí",IDC_STATIC,7,183,60,8
+    EDITTEXT        IDC_PI_CRITERIA,72,180,231,14,ES_AUTOHSCROLL
+    LTEXT           "Mô tả",IDC_STATIC,7,201,60,8
+    EDITTEXT        IDC_PI_DESC,72,198,231,50,ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN | WS_VSCROLL
+    LTEXT           "Liên kết",IDC_STATIC,7,256,60,8
+    EDITTEXT        IDC_PI_LINKS,72,253,231,14,ES_AUTOHSCROLL
+    LTEXT           "Ví dụ: study:exam:toeic, finance:planned:ram (cách nhau dấu phẩy)",IDC_STATIC,72,268,231,8
+    DEFPUSHBUTTON   "Lưu",IDOK,199,281,50,14
+    PUSHBUTTON      "Hủy",IDCANCEL,253,281,50,14
+END
+
+/////////////////////////////////////////////////////////////////////////////
+// Tạo / sửa kế hoạch
+
+IDD_PLANNER_PLAN DIALOGEX 0, 0, 290, 160
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Kế hoạch"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "Tiêu đề *",IDC_STATIC,7,10,60,8
+    EDITTEXT        IDC_PP_TITLE,72,7,211,14,ES_AUTOHSCROLL
+    LTEXT           "Mô tả",IDC_STATIC,7,28,60,8
+    EDITTEXT        IDC_PP_DESC,72,25,211,50,ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN | WS_VSCROLL
+    CONTROL         "Bắt đầu",IDC_PP_HAS_START,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,85,62,10
+    CONTROL         "",IDC_PP_START,"SysDateTimePick32",DTS_RIGHTALIGN | WS_TABSTOP,72,82,95,14
+    COMBOBOX        IDC_PP_START_PREC,175,82,60,100,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "Kết thúc",IDC_PP_HAS_END,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,103,62,10
+    CONTROL         "",IDC_PP_END,"SysDateTimePick32",DTS_RIGHTALIGN | WS_TABSTOP,72,100,95,14
+    COMBOBOX        IDC_PP_END_PREC,175,100,60,100,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    DEFPUSHBUTTON   "Lưu",IDOK,179,139,50,14
+    PUSHBUTTON      "Hủy",IDCANCEL,233,139,50,14
+END
+
+/////////////////////////////////////////////////////////////////////////////
+// Lưu trữ kế hoạch, tạo phiên bản mới
+
+IDD_PLANNER_ARCHIVE DIALOGEX 0, 0, 290, 150
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Lưu trữ kế hoạch, tạo phiên bản mới"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "",IDC_PA_INFO,7,7,276,34,SS_NOPREFIX
+    LTEXT           "Tiêu đề bản mới",IDC_STATIC,7,50,62,8
+    EDITTEXT        IDC_PA_TITLE,72,47,211,14,ES_AUTOHSCROLL
+    LTEXT           "Ghi chú lưu trữ",IDC_STATIC,7,68,62,8
+    EDITTEXT        IDC_PA_NOTE,72,65,211,56,ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN | WS_VSCROLL
+    DEFPUSHBUTTON   "Lưu trữ và tạo mới",IDOK,153,129,76,14
+    PUSHBUTTON      "Hủy",IDCANCEL,233,129,50,14
+END
+
+/////////////////////////////////////////////////////////////////////////////
+// Dời hạn hàng loạt
+
+IDD_PLANNER_SHIFT DIALOGEX 0, 0, 340, 230
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Dời hạn hàng loạt"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "",IDC_PS_INFO,7,7,326,18,SS_NOPREFIX
+    LTEXT           "Số tháng (âm = lùi lại)",IDC_STATIC,7,32,90,8
+    EDITTEXT        IDC_PS_MONTHS,100,29,40,14,ES_AUTOHSCROLL
+    CONTROL         "",IDC_PS_SPIN,"msctls_updown32",UDS_SETBUDDYINT | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_ARROWKEYS | UDS_NOTHOUSANDS,140,29,10,14
+    CONTROL         "Dời cả ngày bắt đầu",IDC_PS_SHIFT_START,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,165,31,120,10
+    CONTROL         "",IDC_PS_PREVIEW,"SysListView32",LVS_REPORT | LVS_NOSORTHEADER | WS_BORDER | WS_TABSTOP,7,50,326,152
+    DEFPUSHBUTTON   "Dời",IDOK,229,209,50,14
+    PUSHBUTTON      "Hủy",IDCANCEL,283,209,50,14
+END
+
+/////////////////////////////////////////////////////////////////////////////
+// Chọn mục kế hoạch (cho module khác liên kết tới)
+
+IDD_PLANNER_PICK DIALOGEX 0, 0, 340, 230
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Chọn mục kế hoạch"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "Tìm",IDC_STATIC,7,10,20,8
+    EDITTEXT        IDC_PK_FILTER,30,7,303,14,ES_AUTOHSCROLL
+    CONTROL         "",IDC_PK_LIST,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_NOSORTHEADER | WS_BORDER | WS_TABSTOP,7,26,326,178
+    DEFPUSHBUTTON   "Chọn",IDOK,229,210,50,14
+    PUSHBUTTON      "Hủy",IDCANCEL,283,210,50,14
+END
+
+/////////////////////////////////////////////////////////////////////////////
+// Trang cài đặt
+
+IDD_PLANNER_SETTINGS DIALOGEX 0, 0, 330, 210
+STYLE DS_SETFONT | DS_FIXEDSYS | WS_CHILD | WS_DISABLED | WS_CAPTION
+CAPTION "Kế hoạch"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "Nhắc trước hạn bao nhiêu ngày (cách nhau dấu phẩy, 0 = đúng ngày hạn):",IDC_STATIC,7,9,316,8
+    EDITTEXT        IDC_PSET_LEAD,7,21,120,14,ES_AUTOHSCROLL
+    CONTROL         "Báo số mục quá hạn khi mở OneSelf (mỗi ngày một lần)",IDC_PSET_NOTIFY_OVERDUE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,45,316,10
+END

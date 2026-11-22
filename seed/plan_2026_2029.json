@@ -1,0 +1,244 @@
+{
+  "format": "oneself-data",
+  "formatVersion": 1,
+  "exportedAt": "2026-11-20T00:00:00",
+  "app": "OneSelf seed",
+  "modules": {
+    "planner": {
+      "dataVersion": 1,
+      "settings": {
+        "reminder.leadDays": "7,1",
+        "notify.overdueOnStart": true
+      },
+      "data": {
+        "catalogs": {
+          "statuses": [
+            { "id": "todo",      "name": "Chưa làm", "category": "todo",      "color": "#9AA0A6", "default": true },
+            { "id": "doing",     "name": "Đang làm", "category": "doing",     "color": "#1A73E8" },
+            { "id": "done",      "name": "Xong",     "category": "done",      "color": "#188038" },
+            { "id": "deferred",  "name": "Hoãn",     "category": "deferred",  "color": "#F9AB00" },
+            { "id": "cancelled", "name": "Hủy",      "category": "cancelled", "color": "#D93025" }
+          ],
+          "priorities": [
+            { "id": "high",   "name": "Cao",         "level": 3, "color": "#D93025" },
+            { "id": "normal", "name": "Bình thường", "level": 2, "color": "#1A73E8" },
+            { "id": "low",    "name": "Thấp",        "level": 1, "color": "#9AA0A6" }
+          ],
+          "tags": [
+            { "id": "hoc",      "name": "Học",                  "color": "#1A73E8" },
+            { "id": "viec",     "name": "Việc & kỹ năng",       "color": "#9334E6" },
+            { "id": "tien",     "name": "Tiền",                 "color": "#188038" },
+            { "id": "gia-dinh", "name": "Người yêu & gia đình", "color": "#E52592" }
+          ],
+          "kinds": [
+            { "id": "phase",        "name": "Giai đoạn",       "allowChildren": true,  "isPoint": false, "countsProgress": true },
+            { "id": "goal",         "name": "Mục tiêu",        "allowChildren": true,  "isPoint": false, "countsProgress": true },
+            { "id": "task",         "name": "Task",            "allowChildren": true,  "isPoint": false, "countsProgress": true },
+            { "id": "milestone",    "name": "Mốc",             "allowChildren": false, "isPoint": true,  "countsProgress": true },
+            { "id": "track",        "name": "Lộ trình",        "allowChildren": true,  "isPoint": false, "countsProgress": false },
+            { "id": "career_stage", "name": "Chặng sự nghiệp", "allowChildren": true,  "isPoint": false, "countsProgress": false }
+          ]
+        },
+        "plans": [
+          {
+            "id": "plan-2026-2029",
+            "title": "Kế hoạch 2026–2029",
+            "description": "Từ cuối 2026 đến hết 2029: ra trường, thạc sĩ, IELTS, chuyển sang MSSP/doanh nghiệp có SOC.",
+            "start": "2026-11",
+            "end": "2029-12",
+            "state": "active",
+            "version": 1,
+            "items": [
+              {
+                "id": "ms-ram",
+                "kind": "milestone",
+                "title": "Mua RAM",
+                "due": "2026-11-27",
+                "status": "todo",
+                "priority": "normal",
+                "tags": ["tien"],
+                "criteria": "Chỉ mua nếu giá ≤ 6.500.000đ",
+                "links": [ { "ref": "finance:planned:ram", "relation": "funds" } ]
+              },
+              {
+                "id": "ph1",
+                "kind": "phase",
+                "title": "Giai đoạn 1 — Lấy điều kiện ra trường",
+                "start": "2026-12",
+                "due": "2027-03",
+                "status": "todo",
+                "tags": ["hoc"],
+                "children": [
+                  {
+                    "id": "g-toeic-450",
+                    "kind": "goal",
+                    "title": "Đạt TOEIC ≥ 450",
+                    "due": "2027-03-31",
+                    "status": "todo",
+                    "priority": "high",
+                    "tags": ["hoc"],
+                    "links": [ { "ref": "study:exam:toeic", "relation": "target" } ]
+                  },
+                  {
+                    "id": "ms-2027-03",
+                    "kind": "milestone",
+                    "title": "Có chứng chỉ TOEIC ≥ 450",
+                    "due": "2027-03-31",
+                    "status": "todo",
+                    "priority": "high",
+                    "tags": ["hoc"]
+                  }
+                ]
+              },
+              {
+                "id": "ph2",
+                "kind": "phase",
+                "title": "Giai đoạn 2 — Tốt nghiệp, chuẩn bị nền",
+                "start": "2027-04",
+                "due": "2027-09",
+                "status": "todo",
+                "tags": ["hoc"],
+                "children": [
+                  {
+                    "id": "g-graduate",
+                    "kind": "goal",
+                    "title": "Tốt nghiệp",
+                    "due": "2027-09",
+                    "status": "todo",
+                    "priority": "high",
+                    "tags": ["hoc"]
+                  },
+                  {
+                    "id": "g-master-apply",
+                    "kind": "goal",
+                    "title": "Nộp hồ sơ thạc sĩ",
+                    "due": "2027-09",
+                    "status": "todo",
+                    "priority": "high",
+                    "tags": ["hoc"]
+                  },
+                  {
+                    "id": "g-pc",
+                    "kind": "goal",
+                    "title": "Build xong PC",
+                    "due": "2027-09",
+                    "status": "todo",
+                    "tags": ["tien"],
+                    "links": [ { "ref": "finance:planned:pc-build", "relation": "funds" } ]
+                  },
+                  {
+                    "id": "ms-2027-09",
+                    "kind": "milestone",
+                    "title": "Tốt nghiệp + nộp hồ sơ thạc sĩ + build xong PC",
+                    "due": "2027-09-30",
+                    "status": "todo",
+                    "priority": "high",
+                    "tags": ["hoc", "tien"]
+                  }
+                ]
+              },
+              {
+                "id": "ph3",
+                "kind": "phase",
+                "title": "Giai đoạn 3 — Thạc sĩ năm 1, IELTS, chuyển việc",
+                "start": "2027-10",
+                "due": "2028-12",
+                "status": "todo",
+                "tags": ["hoc", "viec"],
+                "children": [
+                  {
+                    "id": "g-master-y1",
+                    "kind": "goal",
+                    "title": "Học thạc sĩ năm 1",
+                    "start": "2027-10",
+                    "status": "todo",
+                    "tags": ["hoc"]
+                  },
+                  {
+                    "id": "g-ielts",
+                    "kind": "goal",
+                    "title": "Đạt IELTS ≥ 6.0",
+                    "due": "2028-06-30",
+                    "status": "todo",
+                    "priority": "high",
+                    "tags": ["hoc"],
+                    "criteria": "Mốc tối thiểu 6.0; mục tiêu dài hạn 6.5 (theo dõi ở module Học tập)",
+                    "links": [ { "ref": "study:exam:ielts", "relation": "target" } ]
+                  },
+                  {
+                    "id": "g-switch",
+                    "kind": "goal",
+                    "title": "Quyết định chuyển sang MSSP / doanh nghiệp có SOC",
+                    "due": "2028-06-30",
+                    "status": "todo",
+                    "priority": "high",
+                    "tags": ["viec"],
+                    "links": [ { "ref": "planner:item:cs-mssp", "relation": "related" } ]
+                  },
+                  {
+                    "id": "ms-2028-06",
+                    "kind": "milestone",
+                    "title": "IELTS ≥ 6.0 và quyết định chuyển sang MSSP/doanh nghiệp",
+                    "due": "2028-06-30",
+                    "status": "todo",
+                    "priority": "high",
+                    "tags": ["hoc", "viec"]
+                  }
+                ]
+              },
+              {
+                "id": "ph4",
+                "kind": "phase",
+                "title": "Giai đoạn 4 — Hoàn thiện",
+                "start": "2029-01",
+                "due": "2029-12",
+                "status": "todo",
+                "children": [
+                  {
+                    "id": "ms-2029-12",
+                    "kind": "milestone",
+                    "title": "Tổng kết, lập kế hoạch giai đoạn tiếp theo",
+                    "due": "2029-12-31",
+                    "status": "todo"
+                  }
+                ]
+              },
+              {
+                "id": "career",
+                "kind": "track",
+                "title": "Lộ trình sự nghiệp",
+                "status": "doing",
+                "tags": ["viec"],
+                "children": [
+                  {
+                    "id": "cs-bkav",
+                    "kind": "career_stage",
+                    "title": "Bkav",
+                    "status": "doing",
+                    "tags": ["viec"]
+                  },
+                  {
+                    "id": "cs-mssp",
+                    "kind": "career_stage",
+                    "title": "MSSP / doanh nghiệp có SOC",
+                    "status": "todo",
+                    "tags": ["viec"],
+                    "description": "Quyết định chuyển ở mốc 30/06/2028."
+                  },
+                  {
+                    "id": "cs-bank",
+                    "kind": "career_stage",
+                    "title": "Ngân hàng",
+                    "status": "todo",
+                    "tags": ["viec"],
+                    "description": "Dài hạn, chưa đặt mốc."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

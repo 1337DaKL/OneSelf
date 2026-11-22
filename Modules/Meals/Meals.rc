@@ -1,0 +1,9 @@
+#pragma code_page(65001)
+// Resource cua module An uong (file UTF-8). Dai ID: 8000-8999 (resource), 40000-40999 (lenh).
+
+#include "MealsRes.h"
+#include "afxres.h"
+
+LANGUAGE 9, 1
+
+IDI_MEALS               RCDATA       "res\\Meals.ico"

@@ -1,0 +1,910 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="App">
+      <UniqueIdentifier>{f6216851-8946-5171-8f64-4869bccb74bd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core">
+      <UniqueIdentifier>{f5935ca1-bae3-52fc-893b-c70870ebbc30}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core\Data">
+      <UniqueIdentifier>{897b8c08-036d-5daa-a25e-b75ec6a89d3f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core\Registry">
+      <UniqueIdentifier>{e4e9053d-002d-5c39-991b-4bae7779252d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core\Sdk">
+      <UniqueIdentifier>{82b3f1ab-48b4-56f0-87e0-1525da2b57f7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core\Services">
+      <UniqueIdentifier>{56ea8dbb-37e9-5c31-9f2e-95871c80f841}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core\Services\Cloud">
+      <UniqueIdentifier>{f135a7fd-d952-5a3f-aafe-4338e1edb811}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core\UI">
+      <UniqueIdentifier>{66f6f284-3a5d-5fdb-89ae-950c4f482ce5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules">
+      <UniqueIdentifier>{7ae9909d-46e8-5173-b157-fbf5ffa1ded8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Calendar">
+      <UniqueIdentifier>{680bdb32-b281-531e-881a-9cdf4d7f0771}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Calendar\res">
+      <UniqueIdentifier>{bf28105e-acde-5386-afb7-ab433f7fb149}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Checklist">
+      <UniqueIdentifier>{31d64cfd-37a0-5b94-a0b2-5457d0cdd723}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Checklist\Json">
+      <UniqueIdentifier>{2a569bd7-f9e8-576e-a3e5-a4578be3169a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Checklist\Service">
+      <UniqueIdentifier>{f7bd6ea5-780d-59a3-a7dd-be9b4bdfb56d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Checklist\Views">
+      <UniqueIdentifier>{4758fb76-5878-5bd1-9a19-342501629987}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Checklist\res">
+      <UniqueIdentifier>{e811db81-6222-53af-a6a3-e915e624ae57}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Finance">
+      <UniqueIdentifier>{48ca5980-a9fd-541d-b7d1-9c9e029a3f24}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Finance\Json">
+      <UniqueIdentifier>{fa18031a-dc94-5ae1-b7c7-eb2e6d3d488c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Finance\Model">
+      <UniqueIdentifier>{2ca18ab8-e3ed-5352-8207-3aab61a3cf1e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Finance\Repo">
+      <UniqueIdentifier>{f000d61d-0e7b-59f4-a516-76684a0470c4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Finance\Service">
+      <UniqueIdentifier>{e34356c0-ef7b-543c-88bc-8c3be9d49661}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Finance\Views">
+      <UniqueIdentifier>{d5fa93cd-9a07-5815-944e-5c84c5ad226c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Finance\res">
+      <UniqueIdentifier>{2d3d9636-1623-5e9a-a397-8118ddb22a80}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Journal">
+      <UniqueIdentifier>{cdc407e5-8cc2-5182-9633-04b65926be6e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Journal\res">
+      <UniqueIdentifier>{8b3dfd25-6415-50c8-ab6a-5d5e6f221d74}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Meals">
+      <UniqueIdentifier>{6d99aaec-af9f-5f10-992f-9c2d1c12a077}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Meals\res">
+      <UniqueIdentifier>{a8a7fec6-2bef-5f31-8052-f67347d474b4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Notes">
+      <UniqueIdentifier>{0476ce2f-801f-502f-b422-16305b4ccbd6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Notes\res">
+      <UniqueIdentifier>{2b284f4a-ba4a-5068-9f7e-e5e5d15f64c2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Letters">
+      <UniqueIdentifier>{0476ce2f-801f-502f-b422-16305b4ccbd6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Letters\res">
+      <UniqueIdentifier>{2b284f4a-ba4a-5068-9f7e-e5e5d15f64c2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\DailyQuestion">
+      <UniqueIdentifier>{324e7dd8-e77a-4365-b346-9f2705865d32}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\DailyQuestion\res">
+      <UniqueIdentifier>{df1e8ddc-972f-49c1-a198-96c5aa58964d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Planner">
+      <UniqueIdentifier>{848283de-8a28-5487-8b9d-8956d7abe52d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Planner\Json">
+      <UniqueIdentifier>{0589e2c9-77bb-5b29-8054-60ee93e5306b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Planner\Model">
+      <UniqueIdentifier>{a9f397df-e8a4-571e-96e0-3cb4caaae153}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Planner\Repo">
+      <UniqueIdentifier>{274b75b2-0164-5f6b-afa8-18b99831e78d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Planner\Service">
+      <UniqueIdentifier>{d1bb7954-b5e2-52f0-96ad-737773a91015}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Planner\Views">
+      <UniqueIdentifier>{2a98f37d-dc0f-5a42-a97e-b08262bca697}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Planner\res">
+      <UniqueIdentifier>{8339e651-148d-562c-9fcc-0222848a5b11}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Study">
+      <UniqueIdentifier>{e87dc64b-36c0-58d6-91b6-bc32f86d6ca9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Study\Json">
+      <UniqueIdentifier>{a09e33bf-e101-5dac-9ae7-f592a4ca492a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Study\Model">
+      <UniqueIdentifier>{ab07855e-95ef-55f9-9a19-08b3efb2403c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Study\Service">
+      <UniqueIdentifier>{5423db76-bac9-56a4-b55a-fba3c7b17c06}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Study\Views">
+      <UniqueIdentifier>{36782952-da77-55ed-932d-658f6205a027}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Study\res">
+      <UniqueIdentifier>{4858bbec-8be3-59f7-b6ad-3b37e4607849}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Vault">
+      <UniqueIdentifier>{63cae7a3-27d7-531c-b82b-6e0a1df4c1ff}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Vault\res">
+      <UniqueIdentifier>{498900b4-198e-5d06-84e2-cebd2f3d6129}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{c9f82183-22a6-56ae-837f-0ba07c43ffb0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="docs">
+      <UniqueIdentifier>{3722b411-bb8f-5df2-89c2-8ac7a7ff3240}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="res">
+      <UniqueIdentifier>{78a3c90b-7437-5a1e-9a2f-9bfb3e9ac705}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="seed">
+      <UniqueIdentifier>{07bfdbd8-bc9c-5d64-a14e-86c9bd97053d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="third_party">
+      <UniqueIdentifier>{d2a15684-65e5-52c3-bb95-01d74f7078a7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="third_party\nlohmann">
+      <UniqueIdentifier>{2ceb86d4-19eb-5295-bb6d-81abff56ba70}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="third_party\sqlite">
+      <UniqueIdentifier>{4cde34dd-1e84-56c2-aa49-9d9499abf282}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="tools">
+      <UniqueIdentifier>{de1397ad-17b9-55eb-a792-91113bdb9a29}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Core\Services\UserProfile.h">
+      <Filter>Core\Services</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Services\CrashHandler.h">
+      <Filter>Core\Services</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Finance\Service\DepositStore.h">
+      <Filter>Modules\Finance\Service</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Finance\Model\Deposit.h">
+      <Filter>Modules\Finance\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Services\ReminderScheduler.h">
+      <Filter>Core\Services</Filter>
+    </ClInclude>
+    <ClInclude Include="framework.h">
+      <Filter>App</Filter>
+    </ClInclude>
+    <ClInclude Include="pch.h">
+      <Filter>App</Filter>
+    </ClInclude>
+    <ClInclude Include="targetver.h">
+      <Filter>App</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource.h">
+      <Filter>App</Filter>
+    </ClInclude>
+    <ClInclude Include="OneSelf.h">
+      <Filter>App</Filter>
+    </ClInclude>
+    <ClInclude Include="MainFrm.h">
+      <Filter>App</Filter>
+    </ClInclude>
+    <ClInclude Include="ModuleChildFrm.h">
+      <Filter>App</Filter>
+    </ClInclude>
+    <ClInclude Include="NavPane.h">
+      <Filter>App</Filter>
+    </ClInclude>
+    <ClCompile Include="Core\Services\CrashHandler.cpp">
+      <Filter>Core\Services</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Finance\Service\DepositStore.cpp">
+      <Filter>Modules\Finance\Service</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Services\ReminderScheduler.cpp">
+      <Filter>Core\Services</Filter>
+    </ClCompile>
+    <ClCompile Include="pch.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="OneSelf.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="MainFrm.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="ModuleChildFrm.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="NavPane.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClInclude Include="Core\Sdk\ChartModel.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\Dashboard.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\DataPort.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\Date.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\Errors.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\IChangeLog.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\IChartView.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\ICoreServices.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\IDatabase.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\IEntityResolver.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\IEventBus.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\ILogger.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\IModule.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\IModuleView.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\INotifier.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\IReminderService.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\ISettings.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\IUiServices.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\Json.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\JsonReader.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\Migration.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\ModuleRegistration.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\SdkVersion.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\Text.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\ViewTypes.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Data\MigrationRunner.h">
+      <Filter>Core\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Data\SqliteDatabase.h">
+      <Filter>Core\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Registry\ModuleRegistry.h">
+      <Filter>Core\Registry</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Services\AppPaths.h">
+      <Filter>Core\Services</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Services\ChangeLog.h">
+      <Filter>Core\Services</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Services\CoreHost.h">
+      <Filter>Core\Services</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Services\EntityResolver.h">
+      <Filter>Core\Services</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Services\EventBus.h">
+      <Filter>Core\Services</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Services\IShell.h">
+      <Filter>Core\Services</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Services\JsonPortService.h">
+      <Filter>Core\Services</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Services\Logger.h">
+      <Filter>Core\Services</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Services\ModuleContext.h">
+      <Filter>Core\Services</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Services\ReminderStore.h">
+      <Filter>Core\Services</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Services\SettingsStore.h">
+      <Filter>Core\Services</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Services\DailyQuote.h">
+      <Filter>Core\Services</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\UI\DashboardView.h">
+      <Filter>Core\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\UI\ChartCtrl.h">
+      <Filter>Core\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\UI\ChartRenderer.h">
+      <Filter>Core\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\UI\SettingsSheet.h">
+      <Filter>Core\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\UI\DataPortDlgs.h">
+      <Filter>Core\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\Color.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\Lookup.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\Money.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Sdk\ResourceIcon.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\UI\LookupEditorDlg.h">
+      <Filter>Core\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\UI\HistoryDlg.h">
+      <Filter>Core\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\UI\MessageDlg.h">
+      <Filter>Core\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\UI\StartupPanel.h">
+      <Filter>Core\UI</Filter>
+    </ClInclude>
+    <ClCompile Include="Core\Data\MigrationRunner.cpp">
+      <Filter>Core\Data</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Data\SqliteDatabase.cpp">
+      <Filter>Core\Data</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Registry\ModuleRegistry.cpp">
+      <Filter>Core\Registry</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Services\AppPaths.cpp">
+      <Filter>Core\Services</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Services\ChangeLog.cpp">
+      <Filter>Core\Services</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Services\CoreHost.cpp">
+      <Filter>Core\Services</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Services\EntityResolver.cpp">
+      <Filter>Core\Services</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Services\EventBus.cpp">
+      <Filter>Core\Services</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Services\JsonPortService.cpp">
+      <Filter>Core\Services</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Services\Logger.cpp">
+      <Filter>Core\Services</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Services\ModuleContext.cpp">
+      <Filter>Core\Services</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Services\ReminderStore.cpp">
+      <Filter>Core\Services</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Services\SettingsStore.cpp">
+      <Filter>Core\Services</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Services\DailyQuote.cpp">
+      <Filter>Core\Services</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\UI\DashboardView.cpp">
+      <Filter>Core\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\UI\ChartCtrl.cpp">
+      <Filter>Core\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\UI\ChartRenderer.cpp">
+      <Filter>Core\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\UI\SettingsSheet.cpp">
+      <Filter>Core\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\UI\DataPortDlgs.cpp">
+      <Filter>Core\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\UI\LookupEditorDlg.cpp">
+      <Filter>Core\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\UI\HistoryDlg.cpp">
+      <Filter>Core\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\UI\MessageDlg.cpp">
+      <Filter>Core\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\UI\StartupPanel.cpp">
+      <Filter>Core\UI</Filter>
+    </ClCompile>
+    <ClInclude Include="third_party\sqlite\sqlite3.h">
+      <Filter>third_party\sqlite</Filter>
+    </ClInclude>
+    <ClInclude Include="third_party\nlohmann\json.hpp">
+      <Filter>third_party\nlohmann</Filter>
+    </ClInclude>
+    <ClCompile Include="third_party\sqlite\sqlite3.c">
+      <Filter>third_party\sqlite</Filter>
+    </ClCompile>
+    <ResourceCompile Include="OneSelf.rc">
+      <Filter>Resource Files</Filter>
+    </ResourceCompile>
+    <None Include="res\OneSelf.rc2">
+      <Filter>res</Filter>
+    </None>
+    <None Include="docs\ARCHITECTURE.md">
+      <Filter>docs</Filter>
+    </None>
+    <None Include="docs\BUILD.md">
+      <Filter>docs</Filter>
+    </None>
+    <None Include="seed\study.json">
+      <Filter>seed</Filter>
+    </None>
+    <None Include="seed\finance.json">
+      <Filter>seed</Filter>
+    </None>
+    <None Include="seed\plan_2026_2029.json">
+      <Filter>seed</Filter>
+    </None>
+    <None Include="tools\check_deps.ps1">
+      <Filter>tools</Filter>
+    </None>
+    <Image Include="res\OneSelf.ico">
+      <Filter>res</Filter>
+    </Image>
+    <ClInclude Include="Modules\Planner\PlannerRes.h">
+      <Filter>Modules\Planner</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Planner\PlannerMigrations.h">
+      <Filter>Modules\Planner</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Planner\Json\PlannerJson.h">
+      <Filter>Modules\Planner\Json</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Planner\Model\PlannerTypes.h">
+      <Filter>Modules\Planner\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Planner\Repo\PlannerRepository.h">
+      <Filter>Modules\Planner\Repo</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Planner\Service\PlannerService.h">
+      <Filter>Modules\Planner\Service</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Planner\Views\PlannerControls.h">
+      <Filter>Modules\Planner\Views</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Planner\Views\PlannerDialogs.h">
+      <Filter>Modules\Planner\Views</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Planner\Views\PlannerView.h">
+      <Filter>Modules\Planner\Views</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Planner\Views\PlanListView.h">
+      <Filter>Modules\Planner\Views</Filter>
+    </ClInclude>
+    <ClCompile Include="Modules\Planner\PlannerModule.cpp">
+      <Filter>Modules\Planner</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Planner\PlannerMigrations.cpp">
+      <Filter>Modules\Planner</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Planner\Json\PlannerJson.cpp">
+      <Filter>Modules\Planner\Json</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Planner\Model\PlannerTypes.cpp">
+      <Filter>Modules\Planner\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Planner\Repo\PlannerRepository.cpp">
+      <Filter>Modules\Planner\Repo</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Planner\Service\PlannerService.cpp">
+      <Filter>Modules\Planner\Service</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Planner\Views\PlannerControls.cpp">
+      <Filter>Modules\Planner\Views</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Planner\Views\TimelineCtrl.cpp">
+      <Filter>Modules\Planner\Views</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Planner\Views\PlannerDialogs.cpp">
+      <Filter>Modules\Planner\Views</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Planner\Views\PlannerView.cpp">
+      <Filter>Modules\Planner\Views</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Planner\Views\PlanListView.cpp">
+      <Filter>Modules\Planner\Views</Filter>
+    </ClCompile>
+    <ResourceCompile Include="Modules\Planner\Planner.rc">
+      <Filter>Modules\Planner</Filter>
+    </ResourceCompile>
+    <Image Include="Modules\Planner\res\Planner.ico">
+      <Filter>Modules\Planner\res</Filter>
+    </Image>
+    <ClInclude Include="Modules\Finance\FinanceRes.h">
+      <Filter>Modules\Finance</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Finance\FinanceMigrations.h">
+      <Filter>Modules\Finance</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Finance\Model\FinanceTypes.h">
+      <Filter>Modules\Finance\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Finance\Repo\FinanceRepository.h">
+      <Filter>Modules\Finance\Repo</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Finance\Service\FinanceService.h">
+      <Filter>Modules\Finance\Service</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Finance\Json\FinanceJson.h">
+      <Filter>Modules\Finance\Json</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Finance\Views\FinanceDialogs.h">
+      <Filter>Modules\Finance\Views</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Finance\Views\FinanceView.h">
+      <Filter>Modules\Finance\Views</Filter>
+    </ClInclude>
+    <ClCompile Include="Modules\Finance\FinanceModule.cpp">
+      <Filter>Modules\Finance</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Finance\FinanceMigrations.cpp">
+      <Filter>Modules\Finance</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Finance\Model\FinanceTypes.cpp">
+      <Filter>Modules\Finance\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Finance\Repo\FinanceRepository.cpp">
+      <Filter>Modules\Finance\Repo</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Finance\Service\FinanceService.cpp">
+      <Filter>Modules\Finance\Service</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Finance\Json\FinanceJson.cpp">
+      <Filter>Modules\Finance\Json</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Finance\Views\FinanceDialogs.cpp">
+      <Filter>Modules\Finance\Views</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Finance\Views\FinanceView.cpp">
+      <Filter>Modules\Finance\Views</Filter>
+    </ClCompile>
+    <ResourceCompile Include="Modules\Finance\Finance.rc">
+      <Filter>Modules\Finance</Filter>
+    </ResourceCompile>
+    <None Include="Modules\Finance\res\Finance.ico">
+      <Filter>Modules\Finance\res</Filter>
+    </None>
+    <ClInclude Include="Modules\Study\StudyRes.h">
+      <Filter>Modules\Study</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Study\StudyMigrations.h">
+      <Filter>Modules\Study</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Study\Model\StudyTypes.h">
+      <Filter>Modules\Study\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Study\Service\StudyService.h">
+      <Filter>Modules\Study\Service</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Study\Json\StudyJson.h">
+      <Filter>Modules\Study\Json</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Study\Views\StudyDialogs.h">
+      <Filter>Modules\Study\Views</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Study\Views\StudyTimer.h">
+      <Filter>Modules\Study\Views</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Study\Views\StudyView.h">
+      <Filter>Modules\Study\Views</Filter>
+    </ClInclude>
+    <ClCompile Include="Modules\Study\StudyModule.cpp">
+      <Filter>Modules\Study</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Study\StudyMigrations.cpp">
+      <Filter>Modules\Study</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Study\Model\StudyTypes.cpp">
+      <Filter>Modules\Study\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Study\Service\StudyService.cpp">
+      <Filter>Modules\Study\Service</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Study\Json\StudyJson.cpp">
+      <Filter>Modules\Study\Json</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Study\Views\StudyDialogs.cpp">
+      <Filter>Modules\Study\Views</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Study\Views\StudyTimer.cpp">
+      <Filter>Modules\Study\Views</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Study\Views\StudyView.cpp">
+      <Filter>Modules\Study\Views</Filter>
+    </ClCompile>
+    <ResourceCompile Include="Modules\Study\Study.rc">
+      <Filter>Modules\Study</Filter>
+    </ResourceCompile>
+    <None Include="Modules\Study\res\Study.ico">
+      <Filter>Modules\Study\res</Filter>
+    </None>
+    <ClInclude Include="Modules\Checklist\ChecklistRes.h">
+      <Filter>Modules\Checklist</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Checklist\ChecklistMigrations.h">
+      <Filter>Modules\Checklist</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Checklist\Service\ChecklistService.h">
+      <Filter>Modules\Checklist\Service</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Checklist\Json\ChecklistJson.h">
+      <Filter>Modules\Checklist\Json</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Checklist\Views\ChecklistDialogs.h">
+      <Filter>Modules\Checklist\Views</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Checklist\Views\ChecklistView.h">
+      <Filter>Modules\Checklist\Views</Filter>
+    </ClInclude>
+    <ClCompile Include="Modules\Checklist\ChecklistModule.cpp">
+      <Filter>Modules\Checklist</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Checklist\ChecklistMigrations.cpp">
+      <Filter>Modules\Checklist</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Checklist\Service\ChecklistService.cpp">
+      <Filter>Modules\Checklist\Service</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Checklist\Json\ChecklistJson.cpp">
+      <Filter>Modules\Checklist\Json</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Checklist\Views\ChecklistDialogs.cpp">
+      <Filter>Modules\Checklist\Views</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Checklist\Views\ChecklistView.cpp">
+      <Filter>Modules\Checklist\Views</Filter>
+    </ClCompile>
+    <ResourceCompile Include="Modules\Checklist\Checklist.rc">
+      <Filter>Modules\Checklist</Filter>
+    </ResourceCompile>
+    <None Include="Modules\Checklist\res\Checklist.ico">
+      <Filter>Modules\Checklist\res</Filter>
+    </None>
+    <ClInclude Include="Modules\Notes\NotesRes.h">
+      <Filter>Modules\Notes</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Notes\NotesRepository.h">
+      <Filter>Modules\Notes</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Notes\NotesView.h">
+      <Filter>Modules\Notes</Filter>
+    </ClInclude>
+    <ClCompile Include="Modules\Notes\NotesModule.cpp">
+      <Filter>Modules\Notes</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Notes\NotesRepository.cpp">
+      <Filter>Modules\Notes</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Notes\NotesView.cpp">
+      <Filter>Modules\Notes</Filter>
+    </ClCompile>
+    <ResourceCompile Include="Modules\Notes\Notes.rc">
+      <Filter>Modules\Notes</Filter>
+    </ResourceCompile>
+    <None Include="Modules\Notes\res\Notes.ico">
+      <Filter>Modules\Notes\res</Filter>
+    </None>
+    <ClInclude Include="Modules\Letters\LettersRes.h">
+      <Filter>Modules\Letters</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Letters\LettersRepository.h">
+      <Filter>Modules\Letters</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Letters\LettersView.h">
+      <Filter>Modules\Letters</Filter>
+    </ClInclude>
+    <ClCompile Include="Modules\Letters\LettersModule.cpp">
+      <Filter>Modules\Letters</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Letters\LettersRepository.cpp">
+      <Filter>Modules\Letters</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Letters\LettersView.cpp">
+      <Filter>Modules\Letters</Filter>
+    </ClCompile>
+    <ResourceCompile Include="Modules\Letters\Letters.rc">
+      <Filter>Modules\Letters</Filter>
+    </ResourceCompile>
+    <None Include="Modules\Letters\res\Letters.ico">
+      <Filter>Modules\Letters\res</Filter>
+    </None>
+    <ClInclude Include="Modules\DailyQuestion\DailyQRes.h">
+      <Filter>Modules\DailyQuestion</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\DailyQuestion\DailyQRepository.h">
+      <Filter>Modules\DailyQuestion</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\DailyQuestion\DailyQView.h">
+      <Filter>Modules\DailyQuestion</Filter>
+    </ClInclude>
+    <ClCompile Include="Modules\DailyQuestion\DailyQModule.cpp">
+      <Filter>Modules\DailyQuestion</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\DailyQuestion\DailyQRepository.cpp">
+      <Filter>Modules\DailyQuestion</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\DailyQuestion\DailyQView.cpp">
+      <Filter>Modules\DailyQuestion</Filter>
+    </ClCompile>
+    <ResourceCompile Include="Modules\DailyQuestion\DailyQ.rc">
+      <Filter>Modules\DailyQuestion</Filter>
+    </ResourceCompile>
+    <None Include="Modules\DailyQuestion\res\DailyQ.ico">
+      <Filter>Modules\DailyQuestion\res</Filter>
+    </None>
+    <ClInclude Include="Core\Sdk\Period.h">
+      <Filter>Core\Sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Services\Cloud\Bson.h">
+      <Filter>Core\Services\Cloud</Filter>
+    </ClInclude>
+    <ClCompile Include="Core\Services\Cloud\Bson.cpp">
+      <Filter>Core\Services\Cloud</Filter>
+    </ClCompile>
+    <ClInclude Include="Core\Services\Cloud\MongoClient.h">
+      <Filter>Core\Services\Cloud</Filter>
+    </ClInclude>
+    <ClCompile Include="Core\Services\Cloud\MongoClient.cpp">
+      <Filter>Core\Services\Cloud</Filter>
+    </ClCompile>
+    <ClInclude Include="Core\Services\CloudSync.h">
+      <Filter>Core\Services</Filter>
+    </ClInclude>
+    <ClCompile Include="Core\Services\CloudSync.cpp">
+      <Filter>Core\Services</Filter>
+    </ClCompile>
+    <ClInclude Include="Modules\Vault\VaultRes.h">
+      <Filter>Modules\Vault</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Vault\VaultCrypto.h">
+      <Filter>Modules\Vault</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Vault\VaultStore.h">
+      <Filter>Modules\Vault</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Vault\VaultView.h">
+      <Filter>Modules\Vault</Filter>
+    </ClInclude>
+    <ClCompile Include="Modules\Vault\VaultModule.cpp">
+      <Filter>Modules\Vault</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Vault\VaultCrypto.cpp">
+      <Filter>Modules\Vault</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Vault\VaultStore.cpp">
+      <Filter>Modules\Vault</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Vault\VaultView.cpp">
+      <Filter>Modules\Vault</Filter>
+    </ClCompile>
+    <ResourceCompile Include="Modules\Vault\Vault.rc">
+      <Filter>Modules\Vault</Filter>
+    </ResourceCompile>
+    <None Include="Modules\Vault\res\Vault.ico">
+      <Filter>Modules\Vault\res</Filter>
+    </None>
+    <ClInclude Include="Modules\Meals\MealsRes.h">
+      <Filter>Modules\Meals</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Meals\MealsService.h">
+      <Filter>Modules\Meals</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Meals\MealsView.h">
+      <Filter>Modules\Meals</Filter>
+    </ClInclude>
+    <ClCompile Include="Modules\Meals\MealsModule.cpp">
+      <Filter>Modules\Meals</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Meals\MealsService.cpp">
+      <Filter>Modules\Meals</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Meals\MealsView.cpp">
+      <Filter>Modules\Meals</Filter>
+    </ClCompile>
+    <ResourceCompile Include="Modules\Meals\Meals.rc">
+      <Filter>Modules\Meals</Filter>
+    </ResourceCompile>
+    <None Include="Modules\Meals\res\Meals.ico">
+      <Filter>Modules\Meals\res</Filter>
+    </None>
+    <ClInclude Include="Modules\Calendar\CalendarRes.h">
+      <Filter>Modules\Calendar</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Calendar\LunarCalendar.h">
+      <Filter>Modules\Calendar</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Calendar\CalendarService.h">
+      <Filter>Modules\Calendar</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Calendar\CalendarView.h">
+      <Filter>Modules\Calendar</Filter>
+    </ClInclude>
+    <ClCompile Include="Modules\Calendar\CalendarModule.cpp">
+      <Filter>Modules\Calendar</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Calendar\LunarCalendar.cpp">
+      <Filter>Modules\Calendar</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Calendar\CalendarService.cpp">
+      <Filter>Modules\Calendar</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Calendar\CalendarView.cpp">
+      <Filter>Modules\Calendar</Filter>
+    </ClCompile>
+    <ResourceCompile Include="Modules\Calendar\Calendar.rc">
+      <Filter>Modules\Calendar</Filter>
+    </ResourceCompile>
+    <None Include="Modules\Calendar\res\Calendar.ico">
+      <Filter>Modules\Calendar\res</Filter>
+    </None>
+    <ClInclude Include="Modules\Journal\JournalRes.h">
+      <Filter>Modules\Journal</Filter>
+    </ClInclude>
+    <ClCompile Include="Modules\Journal\JournalModule.cpp">
+      <Filter>Modules\Journal</Filter>
+    </ClCompile>
+    <ResourceCompile Include="Modules\Journal\Journal.rc">
+      <Filter>Modules\Journal</Filter>
+    </ResourceCompile>
+    <None Include="Modules\Journal\res\Journal.ico">
+      <Filter>Modules\Journal\res</Filter>
+    </None>
+  </ItemGroup>
+</Project>

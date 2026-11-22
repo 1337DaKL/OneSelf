@@ -1,0 +1,116 @@
+#pragma code_page(65001)
+// Resource cua module Hoc tap (file UTF-8). Dai ID: 4000-4999 (resource), 36000-36999 (lenh).
+
+#include "StudyRes.h"
+#include "afxres.h"
+
+LANGUAGE 9, 1
+
+// Icon module nhúng dạng RCDATA (xem Core/Sdk/ResourceIcon.h).
+IDI_STUDY               RCDATA       "res\\Study.ico"
+
+/////////////////////////////////////////////////////////////////////////////
+// Buổi học
+
+IDD_ST_SESSION DIALOGEX 0, 0, 260, 120
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Buổi học"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "Ngày",IDC_STATIC,7,10,50,8
+    CONTROL         "",IDC_SS_DATE,"SysDateTimePick32",DTS_RIGHTALIGN | WS_TABSTOP,60,7,90,14
+    LTEXT           "Môn",IDC_STATIC,7,28,50,8
+    COMBOBOX        IDC_SS_SUBJECT,60,25,130,120,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Thời gian *",IDC_STATIC,7,46,50,8
+    EDITTEXT        IDC_SS_MINUTES,60,43,60,14,ES_AUTOHSCROLL
+    LTEXT           "vd 45 (phút), 30s, 1p30s, 1h30",IDC_STATIC,125,46,128,8
+    LTEXT           "Ghi chú",IDC_STATIC,7,64,50,8
+    EDITTEXT        IDC_SS_NOTE,60,61,193,14,ES_AUTOHSCROLL
+    DEFPUSHBUTTON   "Lưu",IDOK,149,99,50,14
+    PUSHBUTTON      "Hủy",IDCANCEL,203,99,50,14
+END
+
+/////////////////////////////////////////////////////////////////////////////
+// Kỳ thi
+
+IDD_ST_EXAM DIALOGEX 0, 0, 340, 290
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Kỳ thi"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "Tên *",IDC_STATIC,7,10,60,8
+    EDITTEXT        IDC_SE_NAME,70,7,180,14,ES_AUTOHSCROLL
+    CONTROL         "Ngừng theo dõi",IDC_SE_ARCHIVED,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,258,9,75,10
+    LTEXT           "Môn",IDC_STATIC,7,28,60,8
+    COMBOBOX        IDC_SE_SUBJECT,70,25,120,120,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Cách tính tổng",IDC_STATIC,7,46,60,8
+    COMBOBOX        IDC_SE_MODE,70,43,180,100,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Thang tổng",IDC_STATIC,7,64,60,8
+    EDITTEXT        IDC_SE_TMIN,70,61,40,14,ES_AUTOHSCROLL
+    LTEXT           "đến",IDC_STATIC,114,64,15,8
+    EDITTEXT        IDC_SE_TMAX,130,61,40,14,ES_AUTOHSCROLL
+    LTEXT           "bước",IDC_STATIC,175,64,20,8
+    EDITTEXT        IDC_SE_TSTEP,197,61,35,14,ES_AUTOHSCROLL
+    LTEXT           "Mục tiêu",IDC_STATIC,7,82,60,8
+    EDITTEXT        IDC_SE_TARGET,70,79,40,14,ES_AUTOHSCROLL
+    CONTROL         "trước ngày",IDC_SE_HAS_DATE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,120,81,55,10
+    CONTROL         "",IDC_SE_DATE,"SysDateTimePick32",DTS_RIGHTALIGN | WS_TABSTOP,178,79,80,14
+    LTEXT           "Mô tả",IDC_STATIC,7,100,60,8
+    EDITTEXT        IDC_SE_DESC,70,97,263,14,ES_AUTOHSCROLL
+    GROUPBOX        "Kỹ năng thành phần (mã, tên, thang điểm, mục tiêu)",IDC_STATIC,7,116,326,150
+    EDITTEXT        IDC_SE_K_KEY,14,130,50,14,ES_AUTOHSCROLL
+    EDITTEXT        IDC_SE_K_NAME,67,130,70,14,ES_AUTOHSCROLL
+    EDITTEXT        IDC_SE_K_MIN,140,130,30,14,ES_AUTOHSCROLL
+    EDITTEXT        IDC_SE_K_MAX,173,130,30,14,ES_AUTOHSCROLL
+    EDITTEXT        IDC_SE_K_STEP,206,130,30,14,ES_AUTOHSCROLL
+    EDITTEXT        IDC_SE_K_TARGET,239,130,30,14,ES_AUTOHSCROLL
+    PUSHBUTTON      "Thêm/sửa",IDC_SE_K_ADD,273,130,54,14
+    LTEXT           "mã          tên                    từ        đến      bước    mục tiêu",IDC_STATIC,14,146,255,8
+    CONTROL         "",IDC_SE_SKILLS,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_NOSORTHEADER | WS_BORDER | WS_TABSTOP,14,157,255,103
+    PUSHBUTTON      "Xóa dòng",IDC_SE_K_DEL,273,157,54,14
+    DEFPUSHBUTTON   "Lưu",IDOK,229,271,50,14
+    PUSHBUTTON      "Hủy",IDCANCEL,283,271,50,14
+END
+
+/////////////////////////////////////////////////////////////////////////////
+// Lần thi (ô điểm kỹ năng tạo bằng code trong khung IDC_SA_SKILLS_BOX)
+
+IDD_ST_ATTEMPT DIALOGEX 0, 0, 280, 240
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Điểm thi"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "Ngày thi",IDC_STATIC,7,10,60,8
+    CONTROL         "",IDC_SA_DATE,"SysDateTimePick32",DTS_RIGHTALIGN | WS_TABSTOP,70,7,90,14
+    LTEXT           "Loại",IDC_STATIC,7,28,60,8
+    COMBOBOX        IDC_SA_KIND,70,25,90,100,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Nguồn đề",IDC_STATIC,7,46,60,8
+    EDITTEXT        IDC_SA_SOURCE,70,43,203,14,ES_AUTOHSCROLL
+    GROUPBOX        "Điểm từng kỹ năng",IDC_SA_SKILLS_BOX,7,62,266,110
+    LTEXT           "Điểm tổng",IDC_STATIC,7,180,60,8
+    EDITTEXT        IDC_SA_TOTAL,70,177,50,14,ES_AUTOHSCROLL
+    LTEXT           "",IDC_SA_COMPUTED,125,180,148,8
+    LTEXT           "Ghi chú",IDC_STATIC,7,198,60,8
+    EDITTEXT        IDC_SA_NOTE,70,195,203,14,ES_AUTOHSCROLL
+    DEFPUSHBUTTON   "Lưu",IDOK,169,219,50,14
+    PUSHBUTTON      "Hủy",IDCANCEL,223,219,50,14
+END
+
+/////////////////////////////////////////////////////////////////////////////
+// Trang cài đặt
+
+IDD_ST_SETTINGS DIALOGEX 0, 0, 330, 210
+STYLE DS_SETFONT | DS_FIXEDSYS | WS_CHILD | WS_DISABLED | WS_CAPTION
+CAPTION "Học tập"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    GROUPBOX        "Chuỗi ngày học (streak)",IDC_STATIC,7,7,316,62
+    LTEXT           "Được bỏ tối đa bao nhiêu ngày liên tiếp mà vẫn giữ chuỗi:",IDC_STATIC,14,22,230,8
+    EDITTEXT        IDC_SST_MISSED,250,19,40,14,ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT           "Một ngày tính là ""có học"" khi học ít nhất (giây):",IDC_STATIC,14,42,230,8
+    EDITTEXT        IDC_SST_MINMIN,250,39,40,14,ES_AUTOHSCROLL | ES_NUMBER
+    GROUPBOX        "Nhắc học hằng ngày",IDC_STATIC,7,76,316,62
+    CONTROL         "Bật nhắc học lúc",IDC_SST_REMIND,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,92,80,10
+    CONTROL         "",IDC_SST_TIME,"SysDateTimePick32",DTS_RIGHTALIGN | DTS_UPDOWN | WS_TABSTOP | 0x0009,100,89,60,14
+    CONTROL         "Không nhắc nếu hôm nay đã học đủ",IDC_SST_SKIP,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,112,200,10
+END

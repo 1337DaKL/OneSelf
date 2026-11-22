@@ -1,0 +1,60 @@
+#pragma code_page(65001)
+// Resource cua module Checklist (file UTF-8). Dai ID: 6000-6999 (resource), 38000-38999 (lenh).
+
+#include "ChecklistRes.h"
+#include "afxres.h"
+
+LANGUAGE 9, 1
+
+// Icon module nhúng dạng RCDATA (xem Core/Sdk/ResourceIcon.h).
+IDI_CHECKLIST           RCDATA       "res\\Checklist.ico"
+
+/////////////////////////////////////////////////////////////////////////////
+// Việc trong checklist
+
+IDD_CL_ITEM DIALOGEX 0, 0, 300, 196
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Việc"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "Tên việc *",IDC_STATIC,7,10,50,8
+    EDITTEXT        IDC_CI_TITLE,62,7,231,14,ES_AUTOHSCROLL
+    LTEXT           "Ghi chú",IDC_STATIC,7,28,50,8
+    EDITTEXT        IDC_CI_NOTE,62,25,231,14,ES_AUTOHSCROLL
+    GROUPBOX        "Lặp lại",IDC_STATIC,7,45,286,74
+    CONTROL         "Hằng ngày",IDC_CI_DAILY,"Button",BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,14,58,80,10
+    CONTROL         "Các thứ:",IDC_CI_WEEKLY,"Button",BS_AUTORADIOBUTTON,14,74,50,10
+    CONTROL         "T2",IDC_CI_DAY_FIRST,"Button",BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,66,74,28,10
+    CONTROL         "T3",6107,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,96,74,28,10
+    CONTROL         "T4",6108,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,126,74,28,10
+    CONTROL         "T5",6109,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,156,74,28,10
+    CONTROL         "T6",6110,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,186,74,28,10
+    CONTROL         "T7",6111,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,216,74,28,10
+    CONTROL         "CN",6112,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,246,74,30,10
+    CONTROL         "Một lần, ngày:",IDC_CI_ONCE,"Button",BS_AUTORADIOBUTTON,14,96,64,10
+    CONTROL         "",IDC_CI_DATE,"SysDateTimePick32",DTS_RIGHTALIGN | WS_TABSTOP,80,93,90,14
+    CONTROL         "Hạn trong ngày:",IDC_CI_HAS_TIME,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,129,70,10
+    CONTROL         "",IDC_CI_TIME,"SysDateTimePick32",DTS_UPDOWN | WS_TABSTOP,80,126,50,14
+    LTEXT           "Quá giờ này mà chưa đánh dấu xong sẽ có nhắc nhở.",IDC_STATIC,136,129,157,18
+    CONTROL         "Đang dùng (bỏ chọn để tạm tắt việc này)",IDC_CI_ACTIVE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,152,200,10
+    DEFPUSHBUTTON   "Lưu",IDOK,189,175,50,14
+    PUSHBUTTON      "Hủy",IDCANCEL,243,175,50,14
+END
+
+/////////////////////////////////////////////////////////////////////////////
+// Trang cài đặt
+
+IDD_CL_SETTINGS DIALOGEX 0, 0, 330, 210
+STYLE DS_SETFONT | DS_FIXEDSYS | WS_CHILD | WS_DISABLED | WS_CAPTION
+CAPTION "Checklist"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "Nhắc nhở của checklist hiện ở góc màn hình (cần OneSelf đang chạy, có thể chạy ngầm ở khay).",IDC_STATIC,7,7,316,18
+    CONTROL         "Buổi sáng, sau giờ:",IDC_CS_MORNING,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,32,90,10
+    CONTROL         "",IDC_CS_MORNING_TIME,"SysDateTimePick32",DTS_UPDOWN | WS_TABSTOP,100,29,50,14
+    LTEXT           "báo hôm nay có những việc gì.",IDC_STATIC,156,32,167,8
+    CONTROL         "Buổi tối, trước giờ:",IDC_CS_EVENING,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,52,90,10
+    CONTROL         "",IDC_CS_EVENING_TIME,"SysDateTimePick32",DTS_UPDOWN | WS_TABSTOP,100,49,50,14
+    LTEXT           "cảnh báo các việc còn chưa xong (không báo nếu đã xong hết).",IDC_STATIC,156,52,167,18
+    CONTROL         "Nhắc từng việc khi tới hạn trong ngày mà chưa xong",IDC_CS_ITEMS,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,76,300,10
+END

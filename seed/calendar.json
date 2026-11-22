@@ -1,0 +1,26 @@
+{
+  "format": "oneself-data",
+  "formatVersion": 1,
+  "exportedAt": "2026-11-20T00:00:00",
+  "app": "OneSelf seed",
+  "modules": {
+    "calendar": {
+      "dataVersion": 1,
+      "data": {
+        "days": [
+          { "id": "tet-duong",     "title": "Tết Dương lịch",           "kind": "yearly", "date": "2026-01-01", "remindDays": 3, "category": "Ngày lễ" },
+          { "id": "tet-nguyen-dan","title": "Tết Nguyên Đán",           "kind": "lunar",  "lunar": { "day": 1, "month": 1 }, "remindDays": 14, "category": "Ngày lễ", "note": "Chuẩn bị quà, vé xe về quê" },
+          { "id": "valentine",     "title": "Valentine",                "kind": "yearly", "date": "2026-02-14", "remindDays": 3, "category": "Ngày lễ" },
+          { "id": "8-3",           "title": "Quốc tế Phụ nữ 8/3",       "kind": "yearly", "date": "2026-03-08", "remindDays": 3, "category": "Ngày lễ" },
+          { "id": "gio-to",        "title": "Giỗ Tổ Hùng Vương",        "kind": "lunar",  "lunar": { "day": 10, "month": 3 }, "remindDays": 3, "category": "Ngày lễ" },
+          { "id": "30-4",          "title": "Giải phóng miền Nam 30/4", "kind": "yearly", "date": "2026-04-30", "remindDays": 3, "category": "Ngày lễ" },
+          { "id": "1-5",           "title": "Quốc tế Lao động 1/5",     "kind": "yearly", "date": "2026-05-01", "remindDays": 3, "category": "Ngày lễ" },
+          { "id": "trung-thu",     "title": "Tết Trung thu",            "kind": "lunar",  "lunar": { "day": 15, "month": 8 }, "remindDays": 5, "category": "Ngày lễ" },
+          { "id": "2-9",           "title": "Quốc khánh 2/9",           "kind": "yearly", "date": "2026-09-02", "remindDays": 3, "category": "Ngày lễ" },
+          { "id": "20-10",         "title": "Phụ nữ Việt Nam 20/10",    "kind": "yearly", "date": "2026-10-20", "remindDays": 3, "category": "Ngày lễ" },
+          { "id": "20-11",         "title": "Nhà giáo Việt Nam 20/11",  "kind": "yearly", "date": "2026-11-20", "remindDays": 3, "category": "Ngày lễ" }
+        ]
+      }
+    }
+  }
+}
