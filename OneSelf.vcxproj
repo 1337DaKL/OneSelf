@@ -399,6 +399,18 @@
     <None Include="Modules\Shopping\res\Shopping.ico" />
   </ItemGroup>
 
+  <!-- Module Summary -->
+  <ItemGroup>
+    <ClInclude Include="Modules\Summary\SummaryRes.h" />
+    <ClInclude Include="Modules\Summary\SummaryService.h" />
+    <ClInclude Include="Modules\Summary\SummaryView.h" />
+    <ClCompile Include="Modules\Summary\SummaryModule.cpp" />
+    <ClCompile Include="Modules\Summary\SummaryService.cpp" />
+    <ClCompile Include="Modules\Summary\SummaryView.cpp" />
+    <ResourceCompile Include="Modules\Summary\Summary.rc" />
+    <None Include="Modules\Summary\res\Summary.ico" />
+  </ItemGroup>
+
   <!-- Module Cloud (core) -->
   <ItemGroup>
     <ClInclude Include="Core\Sdk\Period.h" />

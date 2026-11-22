@@ -2,6 +2,7 @@
 // Thanh điều hướng bên trái: "Tổng quan" + mỗi module đang bật + nút con của module.
 
 #include <functional>
+#include <set>
 #include <memory>
 #include <string>
 #include <vector>
@@ -22,6 +23,7 @@ protected:
     afx_msg void OnSetFocus(CWnd* pOldWnd);
     afx_msg void OnTreeClick(NMHDR* pNMHDR, LRESULT* pResult);
     afx_msg void OnTreeKeyDown(NMHDR* pNMHDR, LRESULT* pResult);
+    afx_msg void OnItemExpanded(NMHDR* pNMHDR, LRESULT* pResult);
     DECLARE_MESSAGE_MAP()
 
 private:
@@ -39,4 +41,5 @@ private:
     CImageList                             m_images;
     std::vector<std::unique_ptr<NodeData>> m_nodes;
     OpenHandler                            m_open;
+    std::set<std::wstring>                 m_openGroups;   // nhóm đang xổ ra (mặc định thu gọn)
 };

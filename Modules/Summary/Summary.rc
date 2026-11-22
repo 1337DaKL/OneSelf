@@ -1,0 +1,10 @@
+#pragma code_page(65001)
+// Resource cua module Tong ket (file UTF-8). Dai ID: 15000-15999 (resource), 47000-47999 (lenh).
+
+#include "SummaryRes.h"
+#include "afxres.h"
+
+LANGUAGE 9, 1
+
+// Icon module nhúng dạng RCDATA (xem Core/Sdk/ResourceIcon.h).
+IDI_SUMMARY              RCDATA       "res\Summary.ico"

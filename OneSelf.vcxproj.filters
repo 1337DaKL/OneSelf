@@ -100,6 +100,12 @@
     <Filter Include="Modules\DailyQuestion\res">
       <UniqueIdentifier>{df1e8ddc-972f-49c1-a198-96c5aa58964d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Modules\Summary">
+      <UniqueIdentifier>{35567376-52d7-4c35-b4f1-7cdd3ebf3cf5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Summary\res">
+      <UniqueIdentifier>{65fcf7b9-e984-45b7-9bd4-32b9f45f469b}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Modules\Shopping">
       <UniqueIdentifier>{5ee8e9fe-9f5a-4928-bdd6-885f24a2d6cd}</UniqueIdentifier>
     </Filter>
@@ -836,6 +842,30 @@
     </ResourceCompile>
     <None Include="Modules\Shopping\res\Shopping.ico">
       <Filter>Modules\Shopping\res</Filter>
+    </None>
+    <ClInclude Include="Modules\Summary\SummaryRes.h">
+      <Filter>Modules\Summary</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Summary\SummaryService.h">
+      <Filter>Modules\Summary</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Summary\SummaryView.h">
+      <Filter>Modules\Summary</Filter>
+    </ClInclude>
+    <ClCompile Include="Modules\Summary\SummaryModule.cpp">
+      <Filter>Modules\Summary</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Summary\SummaryService.cpp">
+      <Filter>Modules\Summary</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Summary\SummaryView.cpp">
+      <Filter>Modules\Summary</Filter>
+    </ClCompile>
+    <ResourceCompile Include="Modules\Summary\Summary.rc">
+      <Filter>Modules\Summary</Filter>
+    </ResourceCompile>
+    <None Include="Modules\Summary\res\Summary.ico">
+      <Filter>Modules\Summary\res</Filter>
     </None>
     <ClInclude Include="Modules\DailyQuestion\DailyQRes.h">
       <Filter>Modules\DailyQuestion</Filter>

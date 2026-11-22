@@ -402,60 +402,21 @@ LRESULT CMainFrame::OnPostedEvent(WPARAM, LPARAM)
 // Phiên làm việc: nhớ các tab đang mở
 // ---------------------------------------------------------------------------
 
+// Không còn khôi phục các tab đã mở: mỗi lần chạy chỉ mở "Tổng quan" cho nhẹ (mở hết các module lúc khởi động rất nặng).
+// SaveSession xóa danh sách tab cũ (nếu có) để thanh tab biến mất khi thoát.
 void CMainFrame::SaveSession()
 {
-    one::Json tabs = one::Json::array();
-    std::wstring activeKey;
-    if (auto* active = dynamic_cast<CModuleChildFrame*>(MDIGetActive()))
-        activeKey = active->Key();
-
-    for (CModuleChildFrame* c : m_children) {
-        tabs.push_back({ { "module", one::ToUtf8(c->ModuleId()) }, { "navKey", one::ToUtf8(c->NavKey()) } });
-    }
     try {
-        m_core.CoreSettings().SetJson("session.openTabs", tabs);
-        m_core.CoreSettings().SetString("session.activeTab", activeKey);
+        m_core.CoreSettings().SetJson("session.openTabs", one::Json::array());
+        m_core.CoreSettings().SetString("session.activeTab", L"");
     } catch (const std::exception& e) {
-        m_core.Log().Warn(L"Không lưu được danh sách tab: " + one::WhatW(e));
+        m_core.Log().Warn(L"Không xóa được danh sách tab: " + one::WhatW(e));
     }
 }
 
 void CMainFrame::RestoreSession()
 {
-    one::Json tabs;
-    std::wstring activeKey;
-    try {
-        tabs = m_core.CoreSettings().GetJson("session.openTabs", one::Json::array());
-        activeKey = m_core.CoreSettings().GetString("session.activeTab");
-    } catch (const std::exception& e) {
-        m_core.Log().Warn(L"Không đọc được danh sách tab: " + one::WhatW(e));
-    }
-
-    bool any = false;
-    if (tabs.is_array()) {
-        for (const auto& t : tabs) {
-            const std::wstring moduleId = one::JsonGetWString(t, "module");
-            if (moduleId.empty())
-                continue;
-            // Module đã bị tắt/gỡ thì bỏ qua lặng lẽ.
-            if (moduleId != one::kCoreModuleId && !m_core.Modules().FindActive(moduleId))
-                continue;
-            one::ViewRequest req;
-            req.navKey = one::JsonGetWString(t, "navKey");
-            OpenModuleView(moduleId, req);
-            any = true;
-        }
-    }
-    if (!any) {
-        OpenModuleView(one::kCoreModuleId, { kDashboardKey, {} });
-        return;
-    }
-    for (CModuleChildFrame* c : m_children) {
-        if (c->Key() == activeKey) {
-            MDIActivate(c);
-            break;
-        }
-    }
+    OpenModuleView(one::kCoreModuleId, { kDashboardKey, {} });
 }
 
 // ---------------------------------------------------------------------------

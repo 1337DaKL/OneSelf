@@ -1220,7 +1220,8 @@ Mặc định khi thiếu trường: `status` = trạng thái `default`, `priori
 | Câu hỏi mỗi ngày (dailyq) | 12000–12999 | 44000–44999 |
 | Tập trung (focus) | 13000–13999 | 45000–45999 |
 | Mua sắm (shopping) | 14000–14999 | 46000–46999 |
-| Module tích hợp tương lai | 15000+ (mỗi module 1000) | 47000+ (mỗi module 1000, tối đa 0xDFFF) |
+| Tổng kết (summary) | 15000–15999 | 47000–47999 |
+| Module tích hợp tương lai | 16000+ (mỗi module 1000) | 48000+ (mỗi module 1000, tối đa 0xDFFF) |
 | Plugin DLL | 20000+ (khai báo trong plugin) | 50000–57343 |
 
 Lõi kiểm tra `GetResourceBase()` không trùng khi đăng ký.
@@ -1401,3 +1402,8 @@ Thư viện ngoài cần tải về ở Bước 1 (sẽ hỏi trước khi tải
 5. **Mua RAM 27/11/2026** (còn 7 ngày): chi từ quỹ nào? Seed tạm gắn quỹ PC.
 6. **Nơi lưu dữ liệu**: `%APPDATA%\OneSelf` (mặc định) hay portable cạnh exe?
 7. **Menu + toolbar thay vì ribbon**: đồng ý không? (Đổi sang ribbon sau vẫn được, không ảnh hưởng module.)
+
+
+### Thanh điều hướng: nhóm module
+
+`NavPane.cpp` đặt "Tổng quan" và "Tổng kết" lên đầu, rồi gom các module vào nhóm thu gọn mặc định (Kế hoạch & công việc, Tài chính & mua sắm, Học tập & tập trung, Sức khỏe & đời sống, Ghi chép & nội tâm; module chưa liệt kê vào nhóm "Khác"). Muốn xếp module mới vào nhóm có sẵn, thêm id của nó vào bảng `kGroups`. Các tab đang mở không còn được khôi phục khi chạy lại (chỉ mở "Tổng quan").
