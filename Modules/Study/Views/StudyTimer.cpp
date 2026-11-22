@@ -261,6 +261,11 @@ bool StudyTimer::Start(int64_t subjectId, int seconds, const std::wstring& note)
     totalSeconds_ = seconds;
     note_ = note;
     startDate_ = Date::Today();
+    {
+        SYSTEMTIME lt;
+        ::GetLocalTime(&lt);
+        startMinute_ = lt.wHour * 60 + lt.wMinute;
+    }
     startTick_ = ::GetTickCount64();
 
     std::wstring subjectName = L"?";
@@ -307,6 +312,7 @@ void StudyTimer::OnOverlayDone(bool completed)
 
     Session s;
     s.date = startDate_;
+    s.startMinute = startMinute_;
     s.subjectId = subjectId_;
     s.seconds = seconds;
     s.note = note_.empty() ? L"Đồng hồ đếm ngược" : note_;
@@ -315,7 +321,7 @@ void StudyTimer::OnOverlayDone(bool completed)
         const StreakInfo st = svc_.Streak();
         const std::wstring text = (completed ? L"Hết giờ! Đã tự ghi " : L"Đã ghi ") + FormatDuration(seconds) + L". Hôm nay: " +
                                   FormatDuration(st.todaySeconds) + L" · chuỗi " + std::to_wstring(st.current) + L" ngày.";
-        svc_.Core().Notifier().Notify(L"Hoàn thành buổi học", text, one::NotifyLevel::Info);
+        svc_.Core().Notifier().Notify(L"Giỏi quá, bạn vừa học xong!", text, one::NotifyLevel::Info);
         svc_.Core().Ui().SetStatusText(text);
     }
 }

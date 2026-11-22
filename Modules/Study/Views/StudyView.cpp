@@ -153,6 +153,56 @@ void CStatsPanel::OnPaint()
             y += 20;
         }
     }
+
+    // ---- học vào giờ nào (90 ngày gần nhất): cột theo giờ + tóm tắt theo buổi trong ngày
+    y += 12;
+    y += text(Bold(), kMuted, L"Giờ học trong ngày (90 ngày)", x, y) + 4;
+    const HourStats& hs = m_data.hours;
+    int maxH = 0, total = 0;
+    for (int v : hs.seconds) {
+        maxH = (std::max)(maxH, v);
+        total += v;
+    }
+    if (total == 0) {
+        y += text(Font(), kMuted, L"Chưa có dữ liệu giờ học. Dùng đồng hồ học hoặc nhập ô \"lúc\" khi ghi buổi học.", x, y);
+    } else {
+        const int chartH = 64;
+        const int cw = (std::max)(6, (rc.Width() - 2 * x) / 24);
+        int bestHour = 0;
+        for (int h = 0; h < 24; ++h)
+            if (hs.seconds[h] > hs.seconds[bestHour])
+                bestHour = h;
+        for (int h = 0; h < 24; ++h) {
+            const int bh = hs.seconds[h] ? (std::max)(2, static_cast<int>(static_cast<long long>(chartH) * hs.seconds[h] / maxH)) : 0;
+            dc.FillSolidRect(x + h * cw, y, cw - 1, chartH, RGB(236, 238, 241));
+            if (bh)
+                dc.FillSolidRect(x + h * cw, y + chartH - bh, cw - 1, bh, h == bestHour ? kOrange : RGB(26, 115, 232));
+        }
+        y += chartH + 2;
+        for (int h : { 0, 6, 12, 18, 23 }) {
+            wchar_t b[8];
+            swprintf_s(b, L"%dh", h);
+            text(Font(), kMuted, b, x + h * cw, y);
+        }
+        y += dc.GetTextExtent(L"Ág").cy + 6;
+        auto part = [&](int from, int to) {
+            int sum = 0;
+            for (int h = from; h < to; ++h)
+                sum += hs.seconds[h];
+            return sum;
+        };
+        const int sang = part(5, 12), chieu = part(12, 18), toi = part(18, 23), dem = part(23, 24) + part(0, 5);
+        auto pct = [&](int v) { return std::to_wstring(static_cast<int>(100.0 * v / total + 0.5)) + L"%"; };
+        y += text(Font(), kText,
+                  L"Sáng (5-12h) " + pct(sang) + L"  ·  Chiều (12-18h) " + pct(chieu) + L"  ·  Tối (18-23h) " + pct(toi) +
+                      L"  ·  Đêm (23-5h) " + pct(dem),
+                  x, y) + 2;
+        y += text(Font(), kText, L"Học nhiều nhất lúc " + std::to_wstring(bestHour) + L"h-" + std::to_wstring((bestHour + 1) % 24) + L"h (" +
+                                     FormatDuration(hs.seconds[bestHour]) + L")",
+                  x, y) + 2;
+        if (hs.unknownSeconds > 0)
+            y += text(Font(), kMuted, L"Chưa có giờ bắt đầu: " + FormatDuration(hs.unknownSeconds) + L" (buổi ghi tay không nhập giờ)", x, y);
+    }
 }
 
 // ===========================================================================
@@ -226,6 +276,9 @@ BOOL CStudyView::CreateView(CWnd* parent, const one::ViewRequest& request)
     m_qMinutes.CreateEx(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_TABSTOP | ES_AUTOHSCROLL, CRect(), this, IDC_SV_Q_MINUTES);
     m_qMinutes.SetFont(&Font());
     m_qMinutes.SetCueBanner(L"45, 30s, 1h30");
+    m_qTime.CreateEx(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_TABSTOP | ES_AUTOHSCROLL, CRect(), this, IDC_SV_Q_TIME);
+    m_qTime.SetFont(&Font());
+    m_qTime.SetCueBanner(L"lúc 20:30");
     m_qNote.CreateEx(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_TABSTOP | ES_AUTOHSCROLL, CRect(), this, IDC_SV_Q_NOTE);
     m_qNote.SetFont(&Font());
     m_qNote.SetCueBanner(L"ghi chú (tùy chọn)");
@@ -256,9 +309,10 @@ BOOL CStudyView::CreateView(CWnd* parent, const one::ViewRequest& request)
     };
     list(m_sessions, IDC_SV_SESSIONS);
     m_sessions.InsertColumn(0, L"Ngày", LVCFMT_LEFT, 90);
-    m_sessions.InsertColumn(1, L"Môn", LVCFMT_LEFT, 110);
-    m_sessions.InsertColumn(2, L"Thời gian", LVCFMT_RIGHT, 80);
-    m_sessions.InsertColumn(3, L"Ghi chú", LVCFMT_LEFT, 300);
+    m_sessions.InsertColumn(1, L"Lúc", LVCFMT_LEFT, 52);
+    m_sessions.InsertColumn(2, L"Môn", LVCFMT_LEFT, 110);
+    m_sessions.InsertColumn(3, L"Thời gian", LVCFMT_RIGHT, 80);
+    m_sessions.InsertColumn(4, L"Ghi chú", LVCFMT_LEFT, 280);
     list(m_attempts, IDC_SV_ATTEMPTS);
 
     m_sub = m_svc.Core().Events().Subscribe("study.*", [this](const one::Event&) {
@@ -286,7 +340,7 @@ void CStudyView::SetPage(bool exams)
         GetDlgItem(id)->ShowWindow(logShow);
     for (UINT id : examIds)
         GetDlgItem(id)->ShowWindow(exShow);
-    for (CWnd* w : std::initializer_list<CWnd*>{ &m_qLabel, &m_qDate, &m_qSubject, &m_qMinutes, &m_qNote, &m_tLabel, &m_tMinutes, &m_tStatus, &m_stats, &m_sessions,
+    for (CWnd* w : std::initializer_list<CWnd*>{ &m_qLabel, &m_qDate, &m_qSubject, &m_qMinutes, &m_qTime, &m_qNote, &m_tLabel, &m_tMinutes, &m_tStatus, &m_stats, &m_sessions,
                                                 m_logChart->GetWnd() })
         w->ShowWindow(logShow);
     for (CWnd* w : std::initializer_list<CWnd*>{ &m_examCombo, &m_examInfo, &m_attempts, m_examChart->GetWnd() })
@@ -334,6 +388,8 @@ void CStudyView::Layout()
         x += 144;
         m_qMinutes.MoveWindow(x, y, 110, btnH);
         x += 114;
+        m_qTime.MoveWindow(x, y, 84, btnH);
+        x += 88;
         m_qNote.MoveWindow(x, y, 240, btnH);
         x += 244;
         for (UINT id : { ID_ST_LOG, ID_ST_SESSION_EDIT, ID_ST_SESSION_DELETE }) {
@@ -420,7 +476,7 @@ BOOL CStudyView::PreTranslateMessage(MSG* pMsg)
 {
     // Enter trong ô ghi nhanh -> ghi buổi học.
     if (pMsg->message == WM_KEYDOWN && pMsg->wParam == VK_RETURN &&
-        (pMsg->hwnd == m_qMinutes.GetSafeHwnd() || pMsg->hwnd == m_qNote.GetSafeHwnd())) {
+        (pMsg->hwnd == m_qMinutes.GetSafeHwnd() || pMsg->hwnd == m_qTime.GetSafeHwnd() || pMsg->hwnd == m_qNote.GetSafeHwnd())) {
         QuickLog();
         return TRUE;
     }
@@ -481,6 +537,7 @@ void CStudyView::FillLog()
         if (const Subject* s = subject(kv.first))
             d.subjects.push_back({ s->name, s->color, kv.second });
     std::sort(d.subjects.begin(), d.subjects.end(), [](const auto& a, const auto& b) { return a.seconds > b.seconds; });
+    d.hours = m_svc.SecondsByHour(today.AddDays(-89), today);
     m_stats.SetData(std::move(d));
 
     // ---- biểu đồ 30 ngày: cột theo môn
@@ -521,9 +578,10 @@ void CStudyView::FillLog()
         const Subject* sub = subject(s.subjectId);
         m_sessions.InsertItem(row, s.date.ToDisplay().c_str());
         m_sessions.SetItemData(row, static_cast<DWORD_PTR>(s.id));
-        m_sessions.SetItemText(row, 1, sub ? sub->name.c_str() : L"?");
-        m_sessions.SetItemText(row, 2, FormatDuration(s.seconds).c_str());
-        m_sessions.SetItemText(row, 3, s.note.c_str());
+        m_sessions.SetItemText(row, 1, s.startMinute ? FormatClock(*s.startMinute).c_str() : L"");
+        m_sessions.SetItemText(row, 2, sub ? sub->name.c_str() : L"?");
+        m_sessions.SetItemText(row, 3, FormatDuration(s.seconds).c_str());
+        m_sessions.SetItemText(row, 4, s.note.c_str());
         if (s.id == keep)
             m_sessions.SetItemState(row, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
         if (++row >= 500)
@@ -769,7 +827,20 @@ void CStudyView::QuickLog()
         AfxMessageBox(L"Chưa có môn học. Bấm \"Môn học...\" để thêm.", MB_ICONINFORMATION);
         return;
     }
+    CString clock;
+    m_qTime.GetWindowTextW(clock);
+    clock.Trim();
+    std::optional<int> startMinute;
+    if (!clock.IsEmpty()) {
+        startMinute = ParseClock(clock.GetString());
+        if (!startMinute) {
+            AfxMessageBox(L"Giờ bắt đầu chưa đúng. Nhập dạng 20:30, 20h30 hoặc để trống nếu không nhớ.", MB_ICONINFORMATION);
+            m_qTime.SetFocus();
+            return;
+        }
+    }
     Session s;
+    s.startMinute = startMinute;
     s.date = GetDtpDate(&m_qDate);
     s.subjectId = *subject;
     s.seconds = *seconds;
@@ -779,6 +850,7 @@ void CStudyView::QuickLog()
     s.note = note.GetString();
     if (m_svc.Core().Ui().RunGuarded(L"ghi buổi học", [&] { m_svc.SaveSession(s); })) {
         m_qMinutes.SetWindowTextW(L"");
+        m_qTime.SetWindowTextW(L"");
         m_qNote.SetWindowTextW(L"");
         const StreakInfo st = m_svc.Streak();
         m_svc.Core().Ui().SetStatusText(L"Đã ghi " + FormatDuration(*seconds) + L". Hôm nay: " + FormatDuration(st.todaySeconds) +

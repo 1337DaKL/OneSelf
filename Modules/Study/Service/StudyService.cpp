@@ -28,7 +28,7 @@ one::LookupColumn Col(const char* column, const wchar_t* label, one::LookupColum
     return c;
 }
 
-constexpr char kSessionCols[] = "id, uid, session_date, subject_id, seconds, note";
+constexpr char kSessionCols[] = "id, uid, session_date, subject_id, seconds, note, start_minute";
 constexpr char kExamCols[] =
     "id, uid, name, subject_id, total_mode, total_min, total_max, total_step, target_total, target_date, description, archived";
 constexpr char kAttemptCols[] = "id, uid, exam_id, attempt_date, kind, total_override, source, note";
@@ -159,6 +159,8 @@ Session StudyService::ReadSession(one::IStatement& st)
     s.subjectId = st.GetInt64(3);
     s.seconds = st.GetInt(4);
     s.note = st.GetText(5);
+    if (auto m = st.GetOptInt64(6))
+        s.startMinute = static_cast<int>(*m);
     return s;
 }
 
@@ -208,11 +210,12 @@ int64_t StudyService::SaveSession(Session s)
         if (s.uid.empty())
             s.uid = one::NewUid();
         auto st = db_.Prepare(
-            "INSERT INTO study_sessions(uid, session_date, subject_id, seconds, note, created_at, updated_at) "
-            "VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?6)");
+            "INSERT INTO study_sessions(uid, session_date, subject_id, seconds, note, created_at, updated_at, start_minute) "
+            "VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?6, ?7)");
         st->Bind(1, s.uid).BindDate(2, s.date).Bind(3, s.subjectId).Bind(4, s.seconds);
         BindOptText(*st, 5, s.note);
         st->Bind(6, one::NowIso());
+        st->BindOpt(7, s.startMinute);
         st->Step();
         s.id = db_.LastInsertId();
         core_.History().Record(L"session", s.uid, one::ChangeAction::Create, L"Buổi học", L"", desc);
@@ -222,10 +225,11 @@ int64_t StudyService::SaveSession(Session s)
             throw one::Error(L"Buổi học không còn tồn tại");
         s.uid = old->uid;
         auto st = db_.Prepare(
-            "UPDATE study_sessions SET session_date = ?2, subject_id = ?3, seconds = ?4, note = ?5, updated_at = ?6 WHERE id = ?1");
+            "UPDATE study_sessions SET session_date = ?2, subject_id = ?3, seconds = ?4, note = ?5, updated_at = ?6, start_minute = ?7 WHERE id = ?1");
         st->Bind(1, s.id).BindDate(2, s.date).Bind(3, s.subjectId).Bind(4, s.seconds);
         BindOptText(*st, 5, s.note);
         st->Bind(6, one::NowIso());
+        st->BindOpt(7, s.startMinute);
         st->Step();
         core_.History().Record(L"session", s.uid, one::ChangeAction::Update, L"Buổi học",
                                old->date.ToDisplay() + L" · " + SubjectName(old->subjectId) + L" · " + FormatDuration(old->seconds),
@@ -274,6 +278,32 @@ std::map<int64_t, int> StudyService::SecondsBySubject(const Date& from, const Da
     st->BindDate(1, from).BindDate(2, to);
     while (st->Step())
         out[st->GetInt64(0)] = st->GetInt(1);
+    return out;
+}
+
+// Phân bổ thời gian học vào 24 khung giờ (theo giờ bắt đầu + thời lượng; buổi vắt qua nửa đêm chia tiếp sang giờ sau).
+// Buổi chưa ghi giờ bắt đầu cộng vào unknownSeconds.
+HourStats StudyService::SecondsByHour(const Date& from, const Date& to, int subjectFilter)
+{
+    HourStats out;
+    for (const auto& s : Sessions(from, to)) {
+        if (subjectFilter && s.subjectId != subjectFilter)
+            continue;
+        if (!s.startMinute) {
+            out.unknownSeconds += s.seconds;
+            continue;
+        }
+        ++out.sessions;
+        int pos = *s.startMinute * 60;   // giây từ 0h
+        int left = s.seconds;
+        while (left > 0) {
+            const int hour = (pos / 3600) % 24;
+            const int chunk = (std::min)(left, 3600 - pos % 3600);
+            out.seconds[static_cast<size_t>(hour)] += chunk;
+            pos += chunk;
+            left -= chunk;
+        }
+    }
     return out;
 }
 

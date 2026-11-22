@@ -60,6 +60,9 @@ std::vector<one::Migration> Migrations()
             ALTER TABLE study_sessions RENAME COLUMN minutes TO seconds;
             UPDATE study_sessions SET seconds = seconds * 60;
         )SQL", nullptr },
+        { 3, L"Nhật ký học: thêm giờ bắt đầu (phút từ 0h) để thống kê học vào khung giờ nào", R"SQL(
+            ALTER TABLE study_sessions ADD COLUMN start_minute INTEGER CHECK (start_minute IS NULL OR (start_minute >= 0 AND start_minute < 1440));
+        )SQL", nullptr },
     };
 }
 

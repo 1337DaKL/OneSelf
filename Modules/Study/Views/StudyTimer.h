@@ -41,6 +41,7 @@ private:
     int                           totalSeconds_ = 0;
     std::wstring                  note_;
     Date                          startDate_;
+    int                           startMinute_ = 0;   // giờ bắt đầu (phút từ 0h)
     ULONGLONG                     startTick_ = 0;
 };
 

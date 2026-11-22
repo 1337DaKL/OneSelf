@@ -100,6 +100,18 @@
     <Filter Include="Modules\DailyQuestion\res">
       <UniqueIdentifier>{df1e8ddc-972f-49c1-a198-96c5aa58964d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Modules\Shopping">
+      <UniqueIdentifier>{5ee8e9fe-9f5a-4928-bdd6-885f24a2d6cd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Shopping\res">
+      <UniqueIdentifier>{278a8dd9-1e0e-44ec-aaea-89f3ce93eae6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Focus">
+      <UniqueIdentifier>{8990a44b-21df-420c-a2de-53f9b0128ef9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Focus\res">
+      <UniqueIdentifier>{9305eb09-e4d8-46d6-9228-561ac89f4a05}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Modules\Planner">
       <UniqueIdentifier>{848283de-8a28-5487-8b9d-8956d7abe52d}</UniqueIdentifier>
     </Filter>
@@ -764,6 +776,66 @@
     </ResourceCompile>
     <None Include="Modules\Letters\res\Letters.ico">
       <Filter>Modules\Letters\res</Filter>
+    </None>
+    <ClInclude Include="Modules\Focus\FocusRes.h">
+      <Filter>Modules\Focus</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Focus\FocusRepository.h">
+      <Filter>Modules\Focus</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Focus\FocusTracker.h">
+      <Filter>Modules\Focus</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Focus\FocusAlert.h">
+      <Filter>Modules\Focus</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Focus\FocusView.h">
+      <Filter>Modules\Focus</Filter>
+    </ClInclude>
+    <ClCompile Include="Modules\Focus\FocusModule.cpp">
+      <Filter>Modules\Focus</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Focus\FocusRepository.cpp">
+      <Filter>Modules\Focus</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Focus\FocusTracker.cpp">
+      <Filter>Modules\Focus</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Focus\FocusAlert.cpp">
+      <Filter>Modules\Focus</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Focus\FocusView.cpp">
+      <Filter>Modules\Focus</Filter>
+    </ClCompile>
+    <ResourceCompile Include="Modules\Focus\Focus.rc">
+      <Filter>Modules\Focus</Filter>
+    </ResourceCompile>
+    <None Include="Modules\Focus\res\Focus.ico">
+      <Filter>Modules\Focus\res</Filter>
+    </None>
+    <ClInclude Include="Modules\Shopping\ShopRes.h">
+      <Filter>Modules\Shopping</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Shopping\ShopRepository.h">
+      <Filter>Modules\Shopping</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Shopping\ShopView.h">
+      <Filter>Modules\Shopping</Filter>
+    </ClInclude>
+    <ClCompile Include="Modules\Shopping\ShopModule.cpp">
+      <Filter>Modules\Shopping</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Shopping\ShopRepository.cpp">
+      <Filter>Modules\Shopping</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Shopping\ShopView.cpp">
+      <Filter>Modules\Shopping</Filter>
+    </ClCompile>
+    <ResourceCompile Include="Modules\Shopping\Shopping.rc">
+      <Filter>Modules\Shopping</Filter>
+    </ResourceCompile>
+    <None Include="Modules\Shopping\res\Shopping.ico">
+      <Filter>Modules\Shopping\res</Filter>
     </None>
     <ClInclude Include="Modules\DailyQuestion\DailyQRes.h">
       <Filter>Modules\DailyQuestion</Filter>

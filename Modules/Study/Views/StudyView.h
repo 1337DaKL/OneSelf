@@ -27,6 +27,7 @@ public:
         int                     monthSeconds = 0;
         std::map<int64_t, int>  heat;   // serial -> giây (20 tuần gần nhất)
         std::vector<SubjectRow> subjects;
+        HourStats               hours;   // 90 ngày gần nhất
     };
     BOOL Create(CWnd* parent, UINT id);
     void SetData(Data d);
@@ -99,7 +100,7 @@ private:
     std::vector<std::unique_ptr<CButton>> m_buttons;
     CDateTimeCtrl                    m_qDate;
     CComboBox                        m_qSubject, m_examCombo;
-    CEdit                            m_qMinutes, m_qNote, m_tMinutes;
+    CEdit                            m_qMinutes, m_qNote, m_tMinutes, m_qTime;
     CStatic                          m_qLabel, m_examInfo, m_tLabel, m_tStatus;
     CStatsPanel                      m_stats;
     std::unique_ptr<one::IChartView> m_logChart, m_examChart;

@@ -40,10 +40,29 @@ BEGIN_MESSAGE_MAP(COneSelfApp, CWinAppEx)
     ON_COMMAND(ID_APP_ABOUT, &COneSelfApp::OnAppAbout)
 END_MESSAGE_MAP()
 
+// Windows hiện mã AppID thô ("OneSelf.App.1") ở đầu thông báo nếu app chưa có tên hiển thị -> đăng ký tên "OneSelf" cho người dùng hiện tại.
+static void RegisterToastIdentity()
+{
+    HKEY key = nullptr;
+    if (::RegCreateKeyExW(HKEY_CURRENT_USER, L"Software\\Classes\\AppUserModelId\\OneSelf.App.1", 0, nullptr, 0, KEY_SET_VALUE,
+                          nullptr, &key, nullptr) != ERROR_SUCCESS)
+        return;
+    const wchar_t name[] = L"OneSelf - Quản lý bản thân";
+    ::RegSetValueExW(key, L"DisplayName", 0, REG_SZ, reinterpret_cast<const BYTE*>(name), sizeof(name));
+    wchar_t exe[MAX_PATH] = {};
+    if (::GetModuleFileNameW(nullptr, exe, MAX_PATH)) {
+        const std::wstring icon = std::wstring(exe) + L",0";
+        ::RegSetValueExW(key, L"IconUri", 0, REG_SZ, reinterpret_cast<const BYTE*>(icon.c_str()),
+                         static_cast<DWORD>((icon.size() + 1) * sizeof(wchar_t)));
+    }
+    ::RegCloseKey(key);
+}
+
 COneSelfApp::COneSelfApp()
 {
     m_dwRestartManagerSupportFlags = AFX_RESTART_MANAGER_SUPPORT_RESTART;
     SetAppID(L"OneSelf.App.1");
+    RegisterToastIdentity();
 }
 
 COneSelfApp theApp;

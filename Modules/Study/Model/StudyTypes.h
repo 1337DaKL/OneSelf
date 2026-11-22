@@ -29,6 +29,14 @@ struct Session {
     int64_t      subjectId = 0;
     int          seconds = 0;   // thời gian học, tính bằng giây (học 1 giây cũng là học)
     std::wstring note;
+    std::optional<int> startMinute;   // giờ bắt đầu học, tính bằng phút từ 0h (0..1439); trống = không rõ
+};
+
+// Thời gian học theo từng giờ trong ngày (0..23).
+struct HourStats {
+    int seconds[24] = {};
+    int unknownSeconds = 0;   // buổi học chưa ghi giờ bắt đầu
+    int sessions = 0;         // số buổi có giờ bắt đầu
 };
 
 enum class TotalMode { Sum, Average, IeltsBand, Manual };
@@ -83,6 +91,8 @@ const char*   KindCode(AttemptKind k);
 AttemptKind   ParseKind(std::string_view s, bool* ok = nullptr);
 std::wstring  KindLabel(AttemptKind k);
 std::wstring  FormatScore(double v);
+std::wstring  FormatClock(int minuteOfDay);            // "20:30"
+std::optional<int> ParseClock(std::wstring_view s);   // "20:30", "20h30", "8h", "20" -> phút từ 0h
 std::wstring  FormatDuration(int seconds);           // "1h30p05s", "12p", "45s"
 // Trả số giây. Nhận: "90" (= 90 phút), "45p", "30s", "1p30s", "1h30" (= 1h30 phút), "1h30p10s", "1:30" (h:mm), "1:30:15" (h:mm:ss), "2h".
 std::optional<int>    ParseDuration(std::wstring_view s);

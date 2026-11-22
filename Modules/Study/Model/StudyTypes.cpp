@@ -62,6 +62,41 @@ std::wstring FormatScore(double v)
     return buf;
 }
 
+std::wstring FormatClock(int minuteOfDay)
+{
+    wchar_t buf[16];
+    swprintf_s(buf, L"%02d:%02d", (minuteOfDay / 60) % 24, minuteOfDay % 60);
+    return buf;
+}
+
+std::optional<int> ParseClock(std::wstring_view s)
+{
+    int part[2] = { 0, 0 }, n = 0;
+    bool inNum = false;
+    for (wchar_t c : s) {
+        if (c >= L'0' && c <= L'9') {
+            if (n > 1)
+                return std::nullopt;
+            part[n] = part[n] * 10 + (c - L'0');
+            if (part[n] > 99)
+                return std::nullopt;
+            inNum = true;
+        } else if (c == L':' || c == L'h' || c == L'H' || c == L'g' || c == L'G') {
+            if (!inNum || n > 0)
+                return std::nullopt;
+            ++n;
+            inNum = false;
+        } else if (c != L' ') {
+            return std::nullopt;
+        }
+    }
+    if (!inNum && n == 0)
+        return std::nullopt;
+    if (part[0] > 23 || part[1] > 59)
+        return std::nullopt;
+    return part[0] * 60 + part[1];
+}
+
 std::wstring FormatDuration(int seconds)
 {
     if (seconds < 0)

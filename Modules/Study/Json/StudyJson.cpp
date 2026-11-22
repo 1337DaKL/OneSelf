@@ -181,7 +181,7 @@ private:
             r_.Fail(p, L"phải là object");
             return;
         }
-        r_.CheckKeys(o, p, { "id", "date", "subject", "seconds", "minutes", "note" });
+        r_.CheckKeys(o, p, { "id", "date", "subject", "seconds", "minutes", "note", "startMinute" });
         const int before = r_.Errors();
         Session s;
         auto id = r_.Str(o, "id", p, true);
@@ -193,6 +193,8 @@ private:
         else
             s.seconds = static_cast<int>(r_.Int(o, "minutes", p, 1, 24 * 60, true).value_or(0)) * 60;
         s.note = r_.Str(o, "note", p).value_or(L"");
+        if (auto sm = r_.Int(o, "startMinute", p, 0, 1439))
+            s.startMinute = static_cast<int>(*sm);
         if (!id || r_.Errors() != before || !Unique(sessions_, *id, p))
             return;
         s.uid = *id;
@@ -346,6 +348,8 @@ Json ExportStudyJson(StudyService& service, const one::ExportOptions& options)
         for (auto it = list.rbegin(); it != list.rend(); ++it) {
             Json o{ { "id", ToUtf8(it->uid) }, { "date", it->date.ToIso() }, { "subject", subjectUid(it->subjectId) },
                     { "seconds", it->seconds } };
+            if (it->startMinute)
+                o["startMinute"] = *it->startMinute;
             if (!it->note.empty())
                 o["note"] = ToUtf8(it->note);
             sessions.push_back(std::move(o));

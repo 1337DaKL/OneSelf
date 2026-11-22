@@ -70,6 +70,7 @@
 #define IDC_SV_T_LABEL                  4214
 #define IDC_SV_T_MINUTES                4215
 #define IDC_SV_T_STATUS                 4216
+#define IDC_SV_Q_TIME                   4217
 
 // ---- Lệnh
 #define ID_ST_LOG                       36001

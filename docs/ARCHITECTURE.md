@@ -1218,7 +1218,9 @@ Mặc định khi thiếu trường: `status` = trạng thái `default`, `priori
 | Nhật ký (journal) | 10000–10999 | 42000–42999 |
 | Thư gửi chính mình (letters) | 11000–11999 | 43000–43999 |
 | Câu hỏi mỗi ngày (dailyq) | 12000–12999 | 44000–44999 |
-| Module tích hợp tương lai | 13000+ (mỗi module 1000) | 45000+ (mỗi module 1000, tối đa 0xDFFF) |
+| Tập trung (focus) | 13000–13999 | 45000–45999 |
+| Mua sắm (shopping) | 14000–14999 | 46000–46999 |
+| Module tích hợp tương lai | 15000+ (mỗi module 1000) | 47000+ (mỗi module 1000, tối đa 0xDFFF) |
 | Plugin DLL | 20000+ (khai báo trong plugin) | 50000–57343 |
 
 Lõi kiểm tra `GetResourceBase()` không trùng khi đăng ký.

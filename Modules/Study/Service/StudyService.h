@@ -29,6 +29,7 @@ public:
     int64_t                SaveSession(Session s);
     void                   DeleteSession(int64_t id);
     std::map<int64_t, int> SecondsByDay(const Date& from, const Date& to);         // serial -> giây
+    HourStats              SecondsByHour(const Date& from, const Date& to, int subjectFilter = 0);   // học vào giờ nào
     std::map<int64_t, int> SecondsBySubject(const Date& from, const Date& to);     // subjectId -> giây
     StreakInfo             Streak();
 

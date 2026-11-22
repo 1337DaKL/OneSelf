@@ -101,16 +101,18 @@ public:
             if (!*p)
                 break;
         }
-        HGLOBAL h = ::GlobalAlloc(GMEM_MOVEABLE, t.size() * sizeof(WORD));
+        // GMEM_FIXED: MFC đọc mẫu bằng LockResource, với bộ nhớ MOVEABLE nó trả về handle (không phải con trỏ) -> crash.
+        HGLOBAL h = ::GlobalAlloc(GMEM_FIXED, t.size() * sizeof(WORD));
         if (!h)
             return -1;
-        memcpy(::GlobalLock(h), t.data(), t.size() * sizeof(WORD));
-        ::GlobalUnlock(h);
+        memcpy(h, t.data(), t.size() * sizeof(WORD));
         if (!InitModalIndirect(h, m_owner)) {
             ::GlobalFree(h);
             return -1;
         }
-        return DoModal();
+        const INT_PTR r = DoModal();
+        ::GlobalFree(h);
+        return r;
     }
 
 protected:
