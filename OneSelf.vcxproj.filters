@@ -100,6 +100,18 @@
     <Filter Include="Modules\DailyQuestion\res">
       <UniqueIdentifier>{df1e8ddc-972f-49c1-a198-96c5aa58964d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Modules\Budget">
+      <UniqueIdentifier>{54a72fbe-abef-41eb-b6e0-c7b5728172ed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Budget\res">
+      <UniqueIdentifier>{48df9641-9445-4168-9b21-6eb686a27c04}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Debts">
+      <UniqueIdentifier>{5c33a9a5-ab3c-473f-a2d0-289535ceef39}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Debts\res">
+      <UniqueIdentifier>{16efd8af-72c8-4f6d-a6c8-5807f593fe27}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Modules\Summary">
       <UniqueIdentifier>{35567376-52d7-4c35-b4f1-7cdd3ebf3cf5}</UniqueIdentifier>
     </Filter>
@@ -405,10 +417,10 @@
     <ClInclude Include="Core\UI\HistoryDlg.h">
       <Filter>Core\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Core\UI\MessageDlg.h">
+    <ClInclude Include="Core\UI\CornerBadge.h">
       <Filter>Core\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Core\UI\StartupPanel.h">
+    <ClInclude Include="Core\UI\MessageDlg.h">
       <Filter>Core\UI</Filter>
     </ClInclude>
     <ClCompile Include="Core\Data\MigrationRunner.cpp">
@@ -474,10 +486,10 @@
     <ClCompile Include="Core\UI\HistoryDlg.cpp">
       <Filter>Core\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Core\UI\MessageDlg.cpp">
+    <ClCompile Include="Core\UI\CornerBadge.cpp">
       <Filter>Core\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Core\UI\StartupPanel.cpp">
+    <ClCompile Include="Core\UI\MessageDlg.cpp">
       <Filter>Core\UI</Filter>
     </ClCompile>
     <ClInclude Include="third_party\sqlite\sqlite3.h">
@@ -866,6 +878,54 @@
     </ResourceCompile>
     <None Include="Modules\Summary\res\Summary.ico">
       <Filter>Modules\Summary\res</Filter>
+    </None>
+    <ClInclude Include="Modules\Debts\DebtRes.h">
+      <Filter>Modules\Debts</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Debts\DebtRepository.h">
+      <Filter>Modules\Debts</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Debts\DebtView.h">
+      <Filter>Modules\Debts</Filter>
+    </ClInclude>
+    <ClCompile Include="Modules\Debts\DebtModule.cpp">
+      <Filter>Modules\Debts</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Debts\DebtRepository.cpp">
+      <Filter>Modules\Debts</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Debts\DebtView.cpp">
+      <Filter>Modules\Debts</Filter>
+    </ClCompile>
+    <ResourceCompile Include="Modules\Debts\Debts.rc">
+      <Filter>Modules\Debts</Filter>
+    </ResourceCompile>
+    <None Include="Modules\Debts\res\Debts.ico">
+      <Filter>Modules\Debts\res</Filter>
+    </None>
+    <ClInclude Include="Modules\Budget\BudgetRes.h">
+      <Filter>Modules\Budget</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Budget\BudgetRepository.h">
+      <Filter>Modules\Budget</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Budget\BudgetView.h">
+      <Filter>Modules\Budget</Filter>
+    </ClInclude>
+    <ClCompile Include="Modules\Budget\BudgetRepository.cpp">
+      <Filter>Modules\Budget</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Budget\BudgetView.cpp">
+      <Filter>Modules\Budget</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Budget\BudgetModule.cpp">
+      <Filter>Modules\Budget</Filter>
+    </ClCompile>
+    <ResourceCompile Include="Modules\Budget\Budget.rc">
+      <Filter>Modules\Budget</Filter>
+    </ResourceCompile>
+    <None Include="Modules\Budget\res\Budget.ico">
+      <Filter>Modules\Budget\res</Filter>
     </None>
     <ClInclude Include="Modules\DailyQuestion\DailyQRes.h">
       <Filter>Modules\DailyQuestion</Filter>

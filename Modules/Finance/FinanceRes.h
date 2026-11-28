@@ -137,6 +137,7 @@
 #define IDC_FV_STATS_LIST               3227
 #define IDC_FV_STATS_BUDGET             3228
 #define IDC_FV_STATS_INFO               3229
+#define IDC_FV_STATS_MODE               3230
 
 // ---- Lệnh
 #define ID_FIN_INCOME                   35001

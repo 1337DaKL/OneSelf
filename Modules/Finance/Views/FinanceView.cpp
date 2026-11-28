@@ -270,6 +270,7 @@ BEGIN_MESSAGE_MAP(CFinanceView, CWnd)
     ON_CONTROL_RANGE(BN_CLICKED, IDC_FV_PAGE_FIRST, IDC_FV_PAGE_FIRST + 6, &CFinanceView::OnPage)
     ON_COMMAND_RANGE(ID_FIN_DEPOSIT_ADD, ID_FIN_DEPOSIT_CLOSE, &CFinanceView::OnDepositCmd)
     ON_CBN_SELCHANGE(IDC_FV_STATS_PERIOD, &CFinanceView::OnStatsPeriod)
+    ON_CBN_SELCHANGE(IDC_FV_STATS_MODE, &CFinanceView::OnStatsPeriod)
     ON_NOTIFY(LVN_ITEMCHANGED, IDC_FV_STATS_LIST, &CFinanceView::OnStatsSelect)
     ON_COMMAND_RANGE(ID_FIN_INCOME, ID_FIN_HISTORY, &CFinanceView::OnCommandRange)
     ON_CBN_SELCHANGE(IDC_FV_F_MONTH, &CFinanceView::OnFilterChange)
@@ -384,6 +385,10 @@ BOOL CFinanceView::CreateView(CWnd* parent, const one::ViewRequest& request)
     for (auto k : { one::PeriodKind::Day, one::PeriodKind::Week, one::PeriodKind::Month, one::PeriodKind::Year })
         m_statsPeriod.AddString(one::PeriodKindName(k));
     m_statsPeriod.SetCurSel(static_cast<int>(m_statsKind));
+    combo(m_statsMode, IDC_FV_STATS_MODE);
+    m_statsMode.AddString(L"Chỉ chi tiêu (dễ nhìn)");
+    m_statsMode.AddString(L"Thu + chi + chênh lệch");
+    m_statsMode.SetCurSel(0);
     m_statsInfo.Create(L"", WS_CHILD | SS_LEFT | SS_NOPREFIX | SS_ENDELLIPSIS | SS_CENTERIMAGE, CRect(), this, IDC_FV_STATS_INFO);
     m_statsInfo.SetFont(&Font());
     combo(m_fMonth, IDC_FV_F_MONTH);
@@ -449,7 +454,7 @@ void CFinanceView::SetPage(Page p)
     m_deposits.ShowWindow(p == PageDeposits ? SW_SHOW : SW_HIDE);
     m_depositInfo.ShowWindow(p == PageDeposits ? SW_SHOW : SW_HIDE);
     const int statsShow = p == PageStats ? SW_SHOW : SW_HIDE;
-    for (CWnd* w : std::initializer_list<CWnd*>{ &m_statsPeriod, &m_statsList, &m_statsBudget, &m_statsInfo })
+    for (CWnd* w : std::initializer_list<CWnd*>{ &m_statsPeriod, &m_statsMode, &m_statsList, &m_statsBudget, &m_statsInfo })
         w->ShowWindow(statsShow);
     if (m_statsChart)
         m_statsChart->GetWnd()->ShowWindow(statsShow);
@@ -507,7 +512,8 @@ void CFinanceView::Layout()
         m_savingsPlan.MoveWindow(x, y, 260, 300);
     } else if (m_page == PageStats) {
         m_statsPeriod.MoveWindow(x, y, 140, 300);
-        m_statsInfo.MoveWindow(x + 150, y, (std::max)(10, static_cast<int>(rc.right) - kPad - x - 150), btnH);
+        m_statsMode.MoveWindow(x + 150, y, 190, 300);
+        m_statsInfo.MoveWindow(x + 350, y, (std::max)(10, static_cast<int>(rc.right) - kPad - x - 350), btnH);
     }
     y += btnH + 6;
     const int footerH = m_footer.IsWindowVisible() ? lineH + 8 : 0;
@@ -1494,9 +1500,20 @@ void CFinanceView::FillStats()
         sumOut += r.expense;
     }
     if (any) {
-        model.series.push_back(std::move(inc));
-        model.series.push_back(std::move(exp));
-        model.series.push_back(std::move(net));
+        if (m_statsMode.GetCurSel() == 1) {
+            model.series.push_back(std::move(inc));
+            model.series.push_back(std::move(exp));
+            model.series.push_back(std::move(net));
+        } else {
+            // Chỉ chi tiêu: trục tự co theo số chi lớn nhất nên những ngày tiêu ít vẫn nhìn rõ
+            // (khoản thu lớn như lương không còn làm các cột chi bé tí). Đường nét đứt = mức chi trung bình mỗi kỳ.
+            model.title = std::wstring(L"Chi tiêu (") + one::PeriodKindName(m_statsKind) + L")";
+            model.yMin = 0;
+            model.series.push_back(std::move(exp));
+            const int64_t avg = m_statRows.empty() ? 0 : sumOut / static_cast<int64_t>(m_statRows.size());
+            if (avg > 0)
+                model.targets.push_back({ static_cast<double>(avg), L"Trung bình " + FormatMoney(avg), RGB(120, 124, 130) });
+        }
     }
     m_statsChart->SetModel(model);
 

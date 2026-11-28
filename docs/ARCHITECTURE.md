@@ -478,7 +478,7 @@ struct ChartModel  { std::wstring title; AxisKind xAxis = AxisKind::Date; ValueF
  9. Mở lại các tab của phiên trước (core.session.openTabs), mặc định mở "Tổng quan"
 10. Lần chạy đầu (DB mới, có thư mục seed) → CFirstRunDlg: "Nạp dữ liệu mẫu?" kèm checkbox từng file
 11. ReminderService chạy (timer 30 giây); gom các nhắc nhở bị lỡ khi app tắt thành 1 balloon
-12. Publish "core.app.started"; nếu có tham số /tray → ẩn vào khay và hiện bảng nhỏ ở góc màn hình (CStartupPanel)
+12. Publish "core.app.started"; nếu có tham số /tray → không hiện cửa sổ, chỉ hiện biểu tượng tròn nhỏ ở góc dưới phải màn hình (CCornerBadge, ShowCornerBadge); bấm vào mới mở ứng dụng
 ```
 
 ### 4.2 Tắt
@@ -1221,7 +1221,9 @@ Mặc định khi thiếu trường: `status` = trạng thái `default`, `priori
 | Tập trung (focus) | 13000–13999 | 45000–45999 |
 | Mua sắm (shopping) | 14000–14999 | 46000–46999 |
 | Tổng kết (summary) | 15000–15999 | 47000–47999 |
-| Module tích hợp tương lai | 16000+ (mỗi module 1000) | 48000+ (mỗi module 1000, tối đa 0xDFFF) |
+| Công nợ (debts) | 16000–16999 | 48000–48999 |
+| Ngân sách (budget) | 17000–17999 | 49000–49999 |
+| Module tích hợp tương lai | 18000+ (mỗi module 1000) | **hết dải lệnh 48000–49999 cho module** (Ngân sách là module cuối); module mới cần dời dải Plugin DLL (50000–57343) hoặc dồn dải lệnh |
 | Plugin DLL | 20000+ (khai báo trong plugin) | 50000–57343 |
 
 Lõi kiểm tra `GetResourceBase()` không trùng khi đăng ký.
@@ -1406,4 +1408,4 @@ Thư viện ngoài cần tải về ở Bước 1 (sẽ hỏi trước khi tải
 
 ### Thanh điều hướng: nhóm module
 
-`NavPane.cpp` đặt "Tổng quan" và "Tổng kết" lên đầu, rồi gom các module vào nhóm thu gọn mặc định (Kế hoạch & công việc, Tài chính & mua sắm, Học tập & tập trung, Sức khỏe & đời sống, Ghi chép & nội tâm; module chưa liệt kê vào nhóm "Khác"). Muốn xếp module mới vào nhóm có sẵn, thêm id của nó vào bảng `kGroups`. Các tab đang mở không còn được khôi phục khi chạy lại (chỉ mở "Tổng quan").
+`NavPane.cpp` đặt "Tổng quan" và "Tổng kết" lên đầu, rồi gom các module vào nhóm thu gọn mặc định (Kế hoạch & công việc, Tài chính & tiêu dùng, Học tập & tập trung, Sức khỏe & đời sống, Ghi chép & nội tâm; module chưa liệt kê vào nhóm "Khác"). Muốn xếp module mới vào nhóm có sẵn, thêm id của nó vào bảng `kGroups`. Các tab đang mở không còn được khôi phục khi chạy lại (chỉ mở "Tổng quan").

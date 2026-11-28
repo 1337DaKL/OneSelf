@@ -39,6 +39,7 @@ private:
 
     CTreeCtrl                              m_tree;
     CImageList                             m_images;
+    CFont                                  m_font;   // bản sao riêng: font toàn cục của MFC có thể bị tạo lại và làm cây vẽ chữ sai
     std::vector<std::unique_ptr<NodeData>> m_nodes;
     OpenHandler                            m_open;
     std::set<std::wstring>                 m_openGroups;   // nhóm đang xổ ra (mặc định thu gọn)

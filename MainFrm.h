@@ -1,6 +1,5 @@
 #pragma once
 #include <memory>
-#include "Core/UI/StartupPanel.h"
 // Cửa sổ chính: MDI dạng tab + thanh điều hướng + menu + thanh trạng thái.
 // Cài IShell để lõi có thể mở/đóng tab, làm mới điều hướng... mà không biết lớp này.
 
@@ -9,6 +8,7 @@
 #include <memory>
 #include <optional>
 #include "NavPane.h"
+#include "Core/UI/CornerBadge.h"
 #include "Core/Services/IShell.h"
 #include "Core/Sdk/IModuleView.h"
 
@@ -41,7 +41,7 @@ public:
 
     // Khay hệ thống / chạy ngầm
     void ShowFromTray();
-    void ShowStartupPanel();   // bảng nhỏ ở góc màn hình khi khởi động cùng Windows (/tray)
+    void ShowCornerBadge();   // khởi động cùng Windows (/tray): chỉ một biểu tượng ở góc màn hình, bấm vào mới mở ứng dụng
     void ExitApp();
 
 protected:
@@ -50,8 +50,6 @@ protected:
 
     afx_msg int  OnCreate(LPCREATESTRUCT lpCreateStruct);
     afx_msg void OnClose();
-    afx_msg void OnShowWindow(BOOL bShow, UINT nStatus);
-    afx_msg void OnHideStartupPanel();
     afx_msg void OnDestroy();
     afx_msg LRESULT OnPostedEvent(WPARAM, LPARAM);
     afx_msg void OnViewDashboard();
@@ -102,6 +100,6 @@ private:
     NOTIFYICONDATAW                 m_nid{};
     bool                            m_trayAdded = false;
     bool                            m_exiting = false;
-    std::unique_ptr<one::CStartupPanel> m_startupPanel;
+    CCornerBadge                    m_badge;
     std::optional<one::OpenTarget>  m_balloonTarget;
 };

@@ -24,10 +24,14 @@ protected:
 
 private:
     int  Draw(CDC* dc, int width);   // dc == nullptr: chỉ đo; trả về tổng chiều cao
+    int  SectionHeight(CDC& d, const Section& sec, int w);
+    void DrawSection(CDC& d, Gdiplus::Graphics* g, const Section& sec, const CRect& card);
+    void DrawKpi(CDC& d, Gdiplus::Graphics* g, const Kpi& k, const CRect& rc);
+    void DrawDaily(CDC& d, Gdiplus::Graphics* g, const CRect& card);
     void UpdateScroll();
 
     Report m_report;
-    CFont  m_body, m_bold, m_heading, m_title;
+    CFont  m_small, m_body, m_bold, m_heading, m_big;
     int    m_total = 0;
     int    m_pos = 0;
 };

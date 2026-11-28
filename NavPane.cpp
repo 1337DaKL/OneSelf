@@ -26,7 +26,14 @@ int CNavPane::OnCreate(LPCREATESTRUCT lpCreateStruct)
                         TVS_FULLROWSELECT | TVS_TRACKSELECT | TVS_LINESATROOT;
     if (!m_tree.Create(style, CRect(0, 0, 0, 0), this, IDC_NAV_TREE))
         return -1;
-    m_tree.SetFont(&GetGlobalData()->fontRegular);
+    {
+        LOGFONTW lf{};
+        ::SystemParametersInfoW(SPI_GETICONTITLELOGFONT, sizeof(lf), &lf, 0);   // font giao diện chuẩn của Windows, hỗ trợ tiếng Việt
+        lf.lfWeight = FW_NORMAL;
+        lf.lfCharSet = DEFAULT_CHARSET;
+        m_font.CreateFontIndirectW(&lf);
+        m_tree.SetFont(&m_font);
+    }
     m_tree.SetItemHeight(static_cast<SHORT>(m_tree.GetItemHeight() + 6));
     return 0;
 }
@@ -91,7 +98,7 @@ void CNavPane::Rebuild(one::CoreHost& core)
     static const std::vector<const wchar_t*> kTop = { L"summary" };
     static const std::vector<Group> kGroups = {
         { L"Kế hoạch & công việc", { L"checklist", L"planner", L"calendar" } },
-        { L"Tài chính & mua sắm", { L"finance", L"shopping" } },
+        { L"Tài chính & tiêu dùng", { L"finance", L"budget", L"debts", L"shopping" } },
         { L"Học tập & tập trung", { L"study", L"focus" } },
         { L"Sức khỏe & đời sống", { L"meals" } },
         { L"Ghi chép & nội tâm", { L"journal", L"notes", L"letters", L"dailyq", L"vault" } },
@@ -145,6 +152,7 @@ void CNavPane::Rebuild(one::CoreHost& core)
             rest.push_back(e);
     addGroup(L"Khác", rest);
 
+    m_tree.SetFont(&m_font);   // gửi lại font để cây đo lại bề rộng mọi dòng (tránh chữ bị cắt)
     m_tree.SelectItem(home);
     m_tree.SetRedraw(TRUE);
     m_tree.Invalidate();

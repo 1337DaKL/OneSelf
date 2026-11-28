@@ -183,8 +183,8 @@
     <ClInclude Include="Core\Sdk\ResourceIcon.h" />
     <ClInclude Include="Core\UI\LookupEditorDlg.h" />
     <ClInclude Include="Core\UI\HistoryDlg.h" />
+    <ClInclude Include="Core\UI\CornerBadge.h" />
     <ClInclude Include="Core\UI\MessageDlg.h" />
-    <ClInclude Include="Core\UI\StartupPanel.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Core\Data\MigrationRunner.cpp" />
@@ -208,8 +208,8 @@
     <ClCompile Include="Core\UI\DataPortDlgs.cpp" />
     <ClCompile Include="Core\UI\LookupEditorDlg.cpp" />
     <ClCompile Include="Core\UI\HistoryDlg.cpp" />
+    <ClCompile Include="Core\UI\CornerBadge.cpp" />
     <ClCompile Include="Core\UI\MessageDlg.cpp" />
-    <ClCompile Include="Core\UI\StartupPanel.cpp" />
   </ItemGroup>
 
   <!-- ===================== Thư viện ngoài ===================== -->
@@ -409,6 +409,30 @@
     <ClCompile Include="Modules\Summary\SummaryView.cpp" />
     <ResourceCompile Include="Modules\Summary\Summary.rc" />
     <None Include="Modules\Summary\res\Summary.ico" />
+  </ItemGroup>
+
+  <!-- Module Debts -->
+  <ItemGroup>
+    <ClInclude Include="Modules\Debts\DebtRes.h" />
+    <ClInclude Include="Modules\Debts\DebtRepository.h" />
+    <ClInclude Include="Modules\Debts\DebtView.h" />
+    <ClCompile Include="Modules\Debts\DebtModule.cpp" />
+    <ClCompile Include="Modules\Debts\DebtRepository.cpp" />
+    <ClCompile Include="Modules\Debts\DebtView.cpp" />
+    <ResourceCompile Include="Modules\Debts\Debts.rc" />
+    <None Include="Modules\Debts\res\Debts.ico" />
+  </ItemGroup>
+
+  <!-- Module Budget -->
+  <ItemGroup>
+    <ClInclude Include="Modules\Budget\BudgetRes.h" />
+    <ClInclude Include="Modules\Budget\BudgetRepository.h" />
+    <ClInclude Include="Modules\Budget\BudgetView.h" />
+    <ClCompile Include="Modules\Budget\BudgetRepository.cpp" />
+    <ClCompile Include="Modules\Budget\BudgetView.cpp" />
+    <ClCompile Include="Modules\Budget\BudgetModule.cpp" />
+    <ResourceCompile Include="Modules\Budget\Budget.rc" />
+    <None Include="Modules\Budget\res\Budget.ico" />
   </ItemGroup>
 
   <!-- Module Cloud (core) -->

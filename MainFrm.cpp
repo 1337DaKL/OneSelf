@@ -4,7 +4,7 @@
 #include "Resource.h"
 #include "Core/Services/CoreHost.h"
 #include "Core/UI/DashboardView.h"
-#include "Core/UI/StartupPanel.h"
+#include "Core/UI/CornerBadge.h"
 #include "Core/UI/SettingsSheet.h"
 #include "Core/UI/DataPortDlgs.h"
 #include "Core/Services/JsonPortService.h"
@@ -81,8 +81,6 @@ BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWndEx)
     ON_REGISTERED_MESSAGE(WM_TASKBARCREATED, &CMainFrame::OnTaskbarCreated)
     ON_COMMAND(ID_APP_EXIT, &CMainFrame::OnAppExit)
     ON_COMMAND(ID_TRAY_OPEN, &CMainFrame::OnTrayOpen)
-    ON_WM_SHOWWINDOW()
-    ON_COMMAND(ID_TRAY_HIDE_PANEL, &CMainFrame::OnHideStartupPanel)
     ON_COMMAND(ID_FILE_BACKUP, &CMainFrame::OnFileBackup)
     ON_COMMAND(ID_FILE_RESTORE, &CMainFrame::OnFileRestore)
     ON_COMMAND(ID_FILE_CLOUD_SYNC, &CMainFrame::OnFileCloudSync)
@@ -156,6 +154,7 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     m_wndMenuBar.EnableDocking(CBRS_ALIGN_ANY);
     EnableDocking(CBRS_ALIGN_ANY);
     DockPane(&m_wndMenuBar);
+
     CDockingManager::SetDockingMode(DT_SMART);
     EnableAutoHidePanes(CBRS_ALIGN_ANY);
 
@@ -456,6 +455,7 @@ void CMainFrame::OnClose()
             return;
         }
     }
+    m_badge.HideBadge();
     SaveSession();
     m_core.Bus().Publish({ "core.app.closing", one::kCoreModuleId, one::Json::object() });
     KillTimer(kTickTimer);
@@ -561,35 +561,18 @@ LRESULT CMainFrame::OnTaskbarCreated(WPARAM, LPARAM)
 
 void CMainFrame::ShowFromTray()
 {
-    m_startupPanel.reset();   // đã mở cửa sổ chính thì không cần bảng nhỏ nữa
+    m_badge.HideBadge();   // đã mở ứng dụng thì biểu tượng ở góc không còn cần
     if (!IsWindowVisible() || IsIconic())
-        ShowWindow(SW_SHOWMAXIMIZED);   // mở lại từ khay: phóng to toàn màn hình
+        ShowWindow(SW_SHOWMAXIMIZED);   // mở lại: phóng to toàn màn hình
     SetForegroundWindow();
 }
 
-// Khởi động cùng Windows: chỉ hiện bảng nhỏ ở góc màn hình. "Mở toàn màn hình" mới mở cửa sổ chính; "Ẩn" thu xuống khay.
-void CMainFrame::ShowStartupPanel()
+// Khởi động cùng Windows: không hiện cửa sổ nào, chỉ một biểu tượng nhỏ ở góc màn hình (và biểu tượng khay).
+// Bấm vào biểu tượng mới mở ứng dụng.
+void CMainFrame::ShowCornerBadge()
 {
-    auto panel = std::make_unique<one::CStartupPanel>();
-    panel->onOpen = [this] { PostMessage(WM_COMMAND, ID_TRAY_OPEN); };
-    panel->onHide = [this] {
-        // Hủy cửa sổ sau khi thoát khỏi hàm xử lý chuột của chính nó.
-        PostMessage(WM_COMMAND, ID_TRAY_HIDE_PANEL);
-    };
-    if (panel->CreatePanel())
-        m_startupPanel = std::move(panel);
-}
-
-void CMainFrame::OnShowWindow(BOOL bShow, UINT nStatus)
-{
-    CMDIFrameWndEx::OnShowWindow(bShow, nStatus);
-    if (bShow)
-        m_startupPanel.reset();   // cửa sổ chính được mở (từ khay, lần chạy thứ hai...) -> bỏ bảng nhỏ
-}
-
-void CMainFrame::OnHideStartupPanel()
-{
-    m_startupPanel.reset();
+    m_badge.SetOpenHandler([this] { ShowFromTray(); });
+    m_badge.ShowAtCorner();
 }
 
 void CMainFrame::OnTrayOpen()

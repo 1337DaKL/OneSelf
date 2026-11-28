@@ -172,10 +172,10 @@ BOOL COneSelfApp::InitInstance()
     m_core.AttachShell(frame);
     frame->OnCoreReady();
 
-    // /tray: khởi động cùng Windows -> chỉ hiện biểu tượng ở khay + bảng nhỏ ở góc màn hình, không mở toàn màn hình.
+    // /tray: khởi động cùng Windows -> không hiện cửa sổ; chỉ biểu tượng ở khay + một biểu tượng tròn ở góc màn hình, bấm vào mới mở ứng dụng.
     const bool startInTray = m_lpCmdLine && wcsstr(m_lpCmdLine, L"/tray") != nullptr;
     if (startInTray) {
-        frame->ShowStartupPanel();
+        frame->ShowCornerBadge();
     } else {
         // Luôn mở phóng to toàn màn hình (trừ khi shortcut yêu cầu chạy thu nhỏ).
         const bool minimized = m_nCmdShow == SW_SHOWMINIMIZED || m_nCmdShow == SW_MINIMIZE ||

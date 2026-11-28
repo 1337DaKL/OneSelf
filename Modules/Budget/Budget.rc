@@ -1,0 +1,10 @@
+#pragma code_page(65001)
+// Resource cua module Ngan sach (file UTF-8). Dai ID: 17000-17999 (resource), 49000-49999 (lenh).
+
+#include "BudgetRes.h"
+#include "afxres.h"
+
+LANGUAGE 9, 1
+
+// Icon module nhung dang RCDATA (xem Core/Sdk/ResourceIcon.h).
+IDI_BUDGET             RCDATA       "res\Budget.ico"

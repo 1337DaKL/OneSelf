@@ -150,7 +150,7 @@ private:
     bool             m_filling = false;
     std::unique_ptr<one::IChartView> m_savingsChart;
     std::unique_ptr<one::IChartView> m_statsChart;
-    CComboBox        m_statsPeriod;
+    CComboBox        m_statsPeriod, m_statsMode;   // m_statsMode: 0 = chỉ chi tiêu (dễ nhìn), 1 = thu + chi + chênh lệch
     CListCtrl        m_statsList, m_statsBudget;
     CListCtrl        m_deposits;
     CStatic          m_depositInfo;

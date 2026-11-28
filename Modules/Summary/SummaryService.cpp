@@ -55,7 +55,7 @@ std::wstring ModuleName(const std::wstring& id)
         { L"checklist", L"Checklist" }, { L"planner", L"Kế hoạch" }, { L"calendar", L"Lịch" }, { L"finance", L"Tài chính" },
         { L"meals", L"Ăn uống" }, { L"study", L"Học tập" }, { L"journal", L"Nhật ký" }, { L"notes", L"Ghi chú" },
         { L"vault", L"Kho mật khẩu" }, { L"letters", L"Thư gửi chính mình" }, { L"dailyq", L"Câu hỏi mỗi ngày" },
-        { L"focus", L"Tập trung" }, { L"shopping", L"Mua sắm" }, { L"core", L"Hệ thống" } };
+        { L"focus", L"Tập trung" }, { L"shopping", L"Mua sắm" }, { L"debts", L"Công nợ" }, { L"budget", L"Ngân sách" }, { L"core", L"Hệ thống" } };
     auto f = m.find(id);
     return f == m.end() ? id : f->second;
 }
@@ -152,6 +152,9 @@ Report SummaryService::Build(Period period, const one::Date& anchor)
         int64_t income = 0, expense = 0;
         int  changes = 0;
         int  planDone = 0;
+        int  debtOverdue = 0;
+        int  budgetOver = 0;
+        std::map<int64_t, int> studyByDay, socialByDay;
     } f;
 
     auto query = [&](const char* sql) {
@@ -238,6 +241,13 @@ Report SummaryService::Build(Period period, const one::Date& anchor)
                 return sec;
             };
             f.studySec = sum(r, &f.studyDays);
+            {
+                auto byDay = query("SELECT session_date, SUM(seconds) FROM study_sessions WHERE session_date >= ?1 AND session_date <= ?2 GROUP BY session_date");
+                between(*byDay, r);
+                while (byDay->Step())
+                    if (auto d = one::Date::Parse(one::ToUtf8(byDay->GetText(0))))
+                        f.studyByDay[d->ToSerial()] = byDay->GetInt(1);
+            }
             f.prevStudySec = sum(prev);
             if (f.studySec == 0) {
                 s.lines.push_back({ L"Chưa ghi nhận buổi học nào.", L"", -1, kMuted });
@@ -314,6 +324,8 @@ Report SummaryService::Build(Period period, const one::Date& anchor)
                 int counted = 0;
                 while (days->Step()) {
                     ++counted;
+                    if (auto dd = one::Date::Parse(one::ToUtf8(days->GetText(0))))
+                        f.socialByDay[dd->ToSerial()] = days->GetInt(1);
                     if (days->GetInt(1) > f.limitMin * 60)
                         ++f.daysOver;
                 }
@@ -531,6 +543,99 @@ Report SummaryService::Build(Period period, const one::Date& anchor)
         });
     }
 
+    // ---- Công nợ
+    if (tableExists("debts_items")) {
+        guard(L"công nợ", [&] {
+            Section s;
+            s.title = L"Công nợ";
+            s.accent = RGB(13, 148, 136);
+            auto out = query("SELECT i.direction, SUM(i.principal - COALESCE((SELECT SUM(p.amount) FROM debts_payments p WHERE p.debt_id = i.id), 0)) "
+                             "FROM debts_items i GROUP BY i.direction");
+            int64_t owe = 0, lent = 0;
+            while (out->Step())
+                (out->GetText(0) == L"owe" ? owe : lent) = out->GetInt64(1);
+            auto pay = query("SELECT i.direction, COALESCE(SUM(p.amount), 0) FROM debts_payments p JOIN debts_items i ON i.id = p.debt_id "
+                             "WHERE p.pay_date >= ?1 AND p.pay_date <= ?2 GROUP BY i.direction");
+            between(*pay, r);
+            int64_t paidOut = 0, collected = 0;
+            while (pay->Step())
+                (pay->GetText(0) == L"owe" ? paidOut : collected) = pay->GetInt64(1);
+            auto fresh = query("SELECT COUNT(*) FROM debts_items WHERE start_date >= ?1 AND start_date <= ?2");
+            between(*fresh, r);
+            const int created = fresh->Step() ? fresh->GetInt(0) : 0;
+            auto late = db.Prepare("SELECT COUNT(*) FROM debts_items i WHERE due_date IS NOT NULL AND due_date < ?1 AND "
+                                   "i.principal > COALESCE((SELECT SUM(p.amount) FROM debts_payments p WHERE p.debt_id = i.id), 0)");
+            late->BindDate(1, today);
+            const int overdue = late->Step() ? late->GetInt(0) : 0;
+            if (owe > 0 || lent > 0 || paidOut > 0 || collected > 0 || created > 0) {
+                s.lines.push_back({ L"Mình còn nợ", one::FormatMoney(owe), -1, kRed });
+                s.lines.push_back({ L"Người khác còn nợ mình", one::FormatMoney(lent), -1, kGreen });
+                if (paidOut > 0)
+                    s.lines.push_back({ L"Đã trả nợ trong kỳ", one::FormatMoney(paidOut), -1, kGreen });
+                if (collected > 0)
+                    s.lines.push_back({ L"Đã thu nợ trong kỳ", one::FormatMoney(collected), -1, kGreen });
+                if (created > 0)
+                    s.lines.push_back({ L"Khoản mới phát sinh", std::to_wstring(created), -1, kMuted });
+                if (overdue > 0)
+                    s.lines.push_back({ L"Khoản đang quá hạn", std::to_wstring(overdue), -1, kRed });
+                f.debtOverdue = overdue;
+                rep.sections.push_back(std::move(s));
+            }
+        });
+    }
+
+    // ---- Ngân sách (hạn mức tháng của ngày cuối kỳ)
+    if (tableExists("bud_limits") && tableExists("fin_transactions") && tableExists("fin_budget_items")) {
+        guard(L"ngân sách", [&] {
+            const one::Date m1(r.to.y, r.to.m, 1);
+            const one::Date m2 = m1.LastOfMonth();
+            std::map<std::wstring, int64_t> spent;
+            int64_t totalSpent = 0;
+            {
+                auto st = db.Prepare("SELECT COALESCE(i.uid, ''), SUM(t.amount) FROM fin_transactions t LEFT JOIN fin_budget_items i ON i.id = t.budget_item_id "
+                                     "WHERE t.kind = 'expense' AND substr(t.txn_date, 1, 10) >= ?1 AND substr(t.txn_date, 1, 10) <= ?2 GROUP BY COALESCE(i.uid, '')");
+                st->BindDate(1, m1).BindDate(2, m2);
+                while (st->Step()) {
+                    spent[st->GetText(0)] = st->GetInt64(1);
+                    totalSpent += st->GetInt64(1);
+                }
+            }
+            Section s;
+            s.title = L"Ngân sách tháng " + std::to_wstring(m1.m) + L"/" + std::to_wstring(m1.y);
+            s.accent = RGB(2, 119, 189);
+            auto st = db.Prepare("SELECT COALESCE(l.item_uid, ''), l.amount, l.alert_pct, COALESCE(i.name, '') FROM bud_limits l "
+                                 "LEFT JOIN fin_budget_items i ON i.uid = l.item_uid ORDER BY (l.item_uid IS NOT NULL), l.amount DESC");
+            int over = 0;
+            while (st->Step()) {
+                const std::wstring uid = st->GetText(0);
+                const int64_t amount = st->GetInt64(1);
+                const int alert = st->GetInt(2);
+                std::wstring name = st->GetText(3);
+                if (uid.empty())
+                    name = L"Tổng chi tiêu";
+                else if (name.empty())
+                    name = L"(hạng mục đã xóa)";
+                const int64_t used = uid.empty() ? totalSpent : (spent.count(uid) ? spent[uid] : 0);
+                if (amount <= 0)
+                    continue;
+                const double ratio = static_cast<double>(used) / static_cast<double>(amount);
+                COLORREF col = kGreen;
+                if (used >= amount) {
+                    col = kRed;
+                    ++over;
+                } else if (used * 100 >= amount * alert) {
+                    col = kOrange;
+                }
+                s.lines.push_back({ name, one::FormatMoney(used) + L" / " + one::FormatMoney(amount) + L" (" + std::to_wstring(static_cast<int>(ratio * 100)) + L"%)",
+                                    (std::min)(1.0, ratio), col });
+            }
+            if (!s.lines.empty()) {
+                f.budgetOver = over;
+                rep.sections.push_back(std::move(s));
+            }
+        });
+    }
+
     // ---- Nhật ký & suy ngẫm
     guard(L"nhật ký", [&] {
         Section s;
@@ -570,6 +675,7 @@ Report SummaryService::Build(Period period, const one::Date& anchor)
     {
         Section s;
         s.title = L"Nhận xét";
+        s.insight = true;
         s.accent = RGB(79, 70, 229);
         auto add = [&](const std::wstring& t, COLORREF c) {
             Line l{ t, L"", -1, c };
@@ -617,6 +723,10 @@ Report SummaryService::Build(Period period, const one::Date& anchor)
                 if (!f.weakestItem.empty())
                     add(L"Việc hay bị bỏ lỡ nhất: \"" + f.weakestItem + L"\" — thử đổi giờ làm hoặc chia nhỏ ra.", kOrange);
             }
+            if (f.budgetOver > 0)
+                add(std::to_wstring(f.budgetOver) + L" hạng mục đã vượt hạn mức ngân sách tháng này — xem lại chi tiêu.", kRed);
+            if (f.debtOverdue > 0)
+                add(std::to_wstring(f.debtOverdue) + L" khoản công nợ đang quá hạn — liên hệ hoặc sắp xếp trả sớm.", kRed);
             if (f.planDone > 0)
                 add(L"Hoàn thành " + std::to_wstring(f.planDone) + L" mục kế hoạch.", kGreen);
             if (f.income > 0 || f.expense > 0) {
@@ -631,6 +741,81 @@ Report SummaryService::Build(Period period, const one::Date& anchor)
                 add(L"Có " + std::to_wstring(f.changes) + L" thao tác được ghi nhận trong kỳ này.", kBlue);
         }
         rep.sections.insert(rep.sections.begin(), std::move(s));
+    }
+
+    // ---- Ô số liệu lớn (KPI)
+    if (!future) {
+        if (f.studySec >= 0 && (f.studySec > 0 || f.prevStudySec > 0)) {
+            Kpi k;
+            k.title = L"Học tập";
+            k.value = Dur(f.studySec);
+            k.accent = RGB(236, 112, 60);
+            if (f.prevStudySec > 0) {
+                const double ch = static_cast<double>(f.studySec - f.prevStudySec) / f.prevStudySec;
+                k.sub = (ch >= 0 ? L"▲ " : L"▼ ") + Pct(std::abs(ch)) + L" so với kỳ trước";
+                k.subColor = ch >= 0 ? kGreen : kRed;
+            } else if (f.studyDays > 0) {
+                k.sub = std::to_wstring(f.studyDays) + L" ngày có học";
+            }
+            rep.kpis.push_back(std::move(k));
+        }
+        if (f.socialSec > 0) {
+            Kpi k;
+            k.title = L"Mạng xã hội";
+            k.value = Dur(f.socialSec);
+            const int budget = f.limitMin * 60 * (std::max)(1, elapsedDays);
+            k.ratio = (std::min)(1.0, static_cast<double>(f.socialSec) / budget);
+            k.accent = f.socialSec > budget ? kRed : kTeal;
+            k.sub = f.socialSec > budget ? L"Vượt hạn mức " + Dur(f.socialSec - budget) : L"Còn " + Dur(budget - f.socialSec) + L" trong hạn mức";
+            k.subColor = f.socialSec > budget ? kRed : kGreen;
+            rep.kpis.push_back(std::move(k));
+        }
+        if (f.checkScheduled > 0) {
+            Kpi k;
+            k.title = L"Checklist";
+            const double rate = static_cast<double>(f.checkDone) / f.checkScheduled;
+            k.value = Pct(rate);
+            k.sub = std::to_wstring(f.checkDone) + L"/" + std::to_wstring(f.checkScheduled) + L" việc đã làm";
+            k.ratio = rate;
+            k.accent = rate >= 0.8 ? kGreen : (rate >= 0.5 ? kOrange : kRed);
+            k.subColor = kMuted;
+            rep.kpis.push_back(std::move(k));
+        }
+        if (f.income > 0 || f.expense > 0) {
+            Kpi k;
+            k.title = L"Thu − chi";
+            const int64_t net = f.income - f.expense;
+            k.value = (net >= 0 ? L"+" : L"−") + one::FormatMoneyShort(std::llabs(net));
+            k.sub = L"Thu " + one::FormatMoneyShort(f.income) + L" · Chi " + one::FormatMoneyShort(f.expense);
+            k.accent = net >= 0 ? kGreen : kRed;
+            rep.kpis.push_back(std::move(k));
+        }
+        {
+            Kpi k;
+            k.title = L"Việc đã làm";
+            k.value = std::to_wstring(f.changes);
+            k.sub = f.planDone > 0 ? std::to_wstring(f.planDone) + L" mục kế hoạch hoàn thành" : L"thao tác được ghi nhận";
+            k.accent = kBlue;
+            rep.kpis.push_back(std::move(k));
+        }
+    }
+
+    // ---- Biểu đồ cột từng ngày (tuần / tháng)
+    if (!future && period != Period::Day) {
+        bool any = false;
+        for (one::Date d = r.from; d < effEnd || d == effEnd; d = d.AddDays(1)) {
+            DayPoint dp;
+            dp.date = d;
+            if (auto it = f.studyByDay.find(d.ToSerial()); it != f.studyByDay.end())
+                dp.studySec = it->second;
+            if (auto it = f.socialByDay.find(d.ToSerial()); it != f.socialByDay.end())
+                dp.socialSec = it->second;
+            any = any || dp.studySec > 0 || dp.socialSec > 0;
+            rep.daily.push_back(dp);
+        }
+        if (!any)
+            rep.daily.clear();
+        rep.socialLimitSec = f.limitMin * 60;
     }
     return rep;
 }

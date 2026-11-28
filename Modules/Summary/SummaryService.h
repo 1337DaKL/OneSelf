@@ -34,10 +34,31 @@ struct Section {
     std::wstring      title;
     COLORREF          accent = RGB(26, 115, 232);
     std::vector<Line> lines;
+    bool              insight = false;   // thẻ "Nhận xét": vẽ rộng cả hàng, chữ lớn hơn
+};
+
+// Ô số liệu lớn ở đầu báo cáo.
+struct Kpi {
+    std::wstring title;       // "Học tập"
+    std::wstring value;       // "5 giờ 20 phút"
+    std::wstring sub;         // "+25% so với kỳ trước"
+    COLORREF     accent = RGB(26, 115, 232);
+    COLORREF     subColor = RGB(95, 99, 104);
+    double       ratio = -1;  // 0..1: thanh tiến độ dưới ô
+};
+
+// Số liệu từng ngày (tuần/tháng) cho biểu đồ cột.
+struct DayPoint {
+    one::Date date;
+    int       studySec = 0;
+    int       socialSec = 0;
 };
 
 struct Report {
     std::wstring         title;
+    std::vector<Kpi>      kpis;
+    std::vector<DayPoint> daily;        // rỗng với báo cáo theo ngày
+    int                   socialLimitSec = 0;   // hạn mức mạng xã hội mỗi ngày (vẽ đường nét đứt)
     std::vector<Section> sections;
     std::wstring         PlainText() const;
 };

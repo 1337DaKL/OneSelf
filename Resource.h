@@ -91,7 +91,6 @@
 #define ID_INDICATOR_MODULE             33050
 #define ID_INDICATOR_DB                 33051
 #define ID_TRAY_OPEN                    33060
-#define ID_TRAY_HIDE_PANEL                33061
 
 // Next default values for new objects
 //
