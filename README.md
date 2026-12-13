@@ -278,8 +278,6 @@ Mọi đóng góp đều được hoan nghênh: báo lỗi, ý tưởng, tài li
 
 Dự án **chưa khai báo giấy phép**. Mặc định, mọi quyền thuộc về tác giả; người khác chưa được phép sao chép, sửa đổi hay phân phối lại.
 
-Nếu bạn là chủ dự án và muốn mở nguồn cho cộng đồng, hãy chọn một giấy phép (gợi ý: [MIT](https://choosealicense.com/licenses/mit/) hoặc [GPL-3.0](https://choosealicense.com/licenses/gpl-3.0/)), thêm file `LICENSE` ở thư mục gốc rồi sửa mục này cho khớp.
-
 ---
 
 <div align="center">
