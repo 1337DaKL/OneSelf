@@ -33,6 +33,7 @@ void CCornerBadge::ShowAtCorner()
     const int size = ::MulDiv(60, dpi, 96);
     const int margin = ::MulDiv(16, dpi, 96);
 
+    const bool existed = GetSafeHwnd() != nullptr;
     RECT work{};
     ::SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0);
     int x = work.right - size - margin;
@@ -62,7 +63,10 @@ void CCornerBadge::ShowAtCorner()
         SetWindowRgn(::CreateEllipticRgn(0, 0, size + 1, size + 1), TRUE);
         ApplyAlpha();
     }
-    SetWindowPos(&wndTopMost, x, y, size, size, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+    if (existed)   // đã có sẵn: giữ nguyên chỗ người dùng đã kéo tới, chỉ đảm bảo đang hiện
+        SetWindowPos(&wndTopMost, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+    else
+        SetWindowPos(&wndTopMost, x, y, size, size, SWP_NOACTIVATE | SWP_SHOWWINDOW);
 }
 
 bool CCornerBadge::WasHidden()
@@ -112,6 +116,7 @@ void CCornerBadge::ApplyAlpha()
 void CCornerBadge::HideBadge()
 {
     if (GetSafeHwnd()) {
+        SavePos();   // mở app thì ẩn biểu tượng: nhớ chỗ đang đứng để lần ẩn sau hiện đúng chỗ đó
         ShowWindow(SW_HIDE);
         DestroyWindow();
     }

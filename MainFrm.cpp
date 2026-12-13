@@ -100,6 +100,7 @@ BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWndEx)
     ON_COMMAND(ID_APP_CHANGE_PIN, &CMainFrame::OnChangePin)
     ON_COMMAND(ID_APP_HIDE_BADGE, &CMainFrame::OnHideBadge)
     ON_WM_SIZE()
+    ON_WM_SHOWWINDOW()
     ON_WM_DESTROY()
     ON_MESSAGE(one::WM_ONE_POSTED_EVENT, &CMainFrame::OnPostedEvent)
     ON_COMMAND(ID_VIEW_DASHBOARD, &CMainFrame::OnViewDashboard)
@@ -186,6 +187,16 @@ void CMainFrame::OnSize(UINT nType, int cx, int cy)
 {
     CMDIFrameWndEx::OnSize(nType, cx, cy);
     PlaceHideButton();
+    // Cửa sổ chính đang hiện (bất kể mở bằng đường nào) thì biểu tượng ở góc phải ẩn đi.
+    if (nType != SIZE_MINIMIZED && IsWindowVisible())
+        m_badge.HideBadge();
+}
+
+void CMainFrame::OnShowWindow(BOOL bShow, UINT nStatus)
+{
+    CMDIFrameWndEx::OnShowWindow(bShow, nStatus);
+    if (bShow && !IsIconic())
+        m_badge.HideBadge();
 }
 
 int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
@@ -649,7 +660,7 @@ void CMainFrame::ShowFromTray()
     const bool hidden = !IsWindowVisible() || IsIconic();
     if (hidden && !RequirePin())
         return;
-    m_badge.HideBadge();   // đã mở ứng dụng thì biểu tượng ở góc không còn cần
+    m_badge.HideBadge();   // mở ứng dụng thì ẩn biểu tượng (vị trí được nhớ lại khi ẩn)
     CCornerBadge::SetHiddenState(false);
     DisableCloseButton();
     if (hidden)
@@ -717,6 +728,8 @@ void CMainFrame::OnTimer(UINT_PTR nIDEvent)
         if (nIDEvent == kFirstTickTimer)
             KillTimer(kFirstTickTimer);
         m_core.Tick();
+        if (IsWindowVisible() && !IsIconic())
+            m_badge.HideBadge();
         return;
     }
     CMDIFrameWndEx::OnTimer(nIDEvent);

@@ -70,6 +70,7 @@ protected:
     afx_msg void OnChangePin() { ChangePin(); }
     afx_msg void OnHideBadge() { HideToBadge(); }
     afx_msg void OnSize(UINT nType, int cx, int cy);
+    afx_msg void OnShowWindow(BOOL bShow, UINT nStatus);
     void PlaceHideButton();   // nút "–" tự vẽ ở góc phải trên (thay các nút của thanh tiêu đề đã bỏ)
     afx_msg void OnDestroy();
     afx_msg LRESULT OnPostedEvent(WPARAM, LPARAM);

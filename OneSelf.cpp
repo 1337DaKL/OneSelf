@@ -86,10 +86,8 @@ bool COneSelfApp::ActivateRunningInstance(ULONG_PTR instanceKey)
 
     if (!found)
         return false;
-    // Đang ẩn ở khay / thu nhỏ -> mở lại phóng to toàn màn hình.
-    if (::IsIconic(found) || !::IsWindowVisible(found))
-        ::ShowWindow(found, SW_SHOWMAXIMIZED);
-    ::SetForegroundWindow(found);
+    // Bản đang chạy tự mở lại như khi bấm biểu tượng (hỏi PIN, ẩn biểu tượng ở góc); tự nó biết nó đang ẩn hay hiện.
+    ::PostMessageW(found, WM_COMMAND, ID_TRAY_OPEN, 0);
     return true;
 }
 
