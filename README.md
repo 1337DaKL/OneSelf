@@ -46,8 +46,6 @@ Dự án nhắm tới những người:
 
 Giao diện hiển thị bằng **tiếng Việt**. Mã nguồn dùng C++17 và MFC, lưu trữ bằng SQLite.
 
-> **Trạng thái:** đang phát triển tích cực. Cấu trúc dữ liệu có thể thay đổi giữa các phiên bản; ứng dụng tự sao lưu trước khi nâng cấp schema (xem [Dữ liệu và sao lưu](#dữ-liệu-sao-lưu-và-quyền-riêng-tư)).
-
 ## Tính năng
 
 | Nhóm | Mô tả |
@@ -141,8 +139,6 @@ Ghi thu chi bằng cách nhắn tin cho bot của riêng bạn. Ứng dụng nh�
 3. Mở **bot của bạn** (không phải BotFather), nhắn `/start`. Bot trả lời Chat ID.
 4. Quay lại hộp thoại, điền Chat ID, bấm **Lưu**, rồi **Kiểm tra kết nối**.
 5. Bấm **Gửi thử lời nhắc ngay** để xem tin nhắc mỗi sáng.
-
-> ⚠️ **Token là bí mật.** Không đăng token lên issue, chat công khai hay commit. Lỡ lộ thì gửi `/revoke` cho BotFather để cấp token mới. Ứng dụng mã hóa token bằng DPAPI và không đưa token vào file xuất JSON.
 
 ### Cú pháp nhắn nhanh
 
@@ -268,8 +264,6 @@ Mọi đóng góp đều được hoan nghênh: báo lỗi, ý tưởng, tài li
    - Build sạch cả **Debug** và **Release**, không thêm cảnh báo mới.
 4. **Commit** rõ ràng, một thay đổi một mục đích.
 5. **Mở Pull Request** về nhánh `master`, nêu cái gì đổi, vì sao, và cách kiểm tra.
-
-> ⚠️ **Không bao giờ commit** token, mật khẩu, chuỗi kết nối MongoDB, file `.env` hay `oneself.db` của bạn.
 
 ## Lộ trình
 
