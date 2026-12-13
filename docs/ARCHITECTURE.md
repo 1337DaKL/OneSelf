@@ -1213,20 +1213,22 @@ Mặc định khi thiếu trường: `status` = trạng thái `default`, `priori
 | Notes | 5000–5999 | 37000–37999 |
 | Checklist | 6000–6999 | 38000–38999 |
 | Kho mật khẩu (vault) | 7000–7999 | 39000–39999 |
-| Ăn uống (meals) | 8000–8999 | 40000–40999 |
 | Lịch (calendar) | 9000–9999 | 41000–41999 |
 | Nhật ký (journal) | 10000–10999 | 42000–42999 |
 | Thư gửi chính mình (letters) | 11000–11999 | 43000–43999 |
 | Câu hỏi mỗi ngày (dailyq) | 12000–12999 | 44000–44999 |
-| Tập trung (focus) | 13000–13999 | 45000–45999 |
-| Mua sắm (shopping) | 14000–14999 | 46000–46999 |
 | Tổng kết (summary) | 15000–15999 | 47000–47999 |
 | Công nợ (debts) | 16000–16999 | 48000–48999 |
 | Ngân sách (budget) | 17000–17999 | 49000–49999 |
-| Module tích hợp tương lai | 18000+ (mỗi module 1000) | **hết dải lệnh 48000–49999 cho module** (Ngân sách là module cuối); module mới cần dời dải Plugin DLL (50000–57343) hoặc dồn dải lệnh |
-| Plugin DLL | 20000+ (khai báo trong plugin) | 50000–57343 |
+| Tiết kiệm (savings) | 18000–18999 | 50000–50999 |
+| Module tích hợp tương lai | 19000+ (mỗi module 1000) | 51000+ (mỗi module 1000, tối đa 0xDFFF) |
+| Plugin DLL | 20000+ (khai báo trong plugin) | dải lệnh dành cho plugin cần dời sau 51000 khi làm plugin |
 
 Lõi kiểm tra `GetResourceBase()` không trùng khi đăng ký.
+
+**Phân vai Tài chính / Ngân sách (từ 11/2026):** Tài chính chỉ ghi thu (nhiều nguồn) và chi (mỗi khoản chi thuộc một khoản ngân sách); các trang Quỹ, Chuyển quỹ, Chi lớn dự kiến, Tích lũy, Sổ tiết kiệm đã bị ẩn khỏi giao diện (dữ liệu vẫn giữ trong DB, dành cho module Tiết kiệm sau này).
+Chia tiêu dùng (module `budget`) chia theo THÁNG: `bud_items` (các khoản quỹ), `bud_limits(month, item_uid, amount)`, `bud_periods`. Mọi khoản thu ghi vào quỹ "Chờ chia" của Thu-Chi; "Ví chính" = tổng còn lại của các khoản quỹ; Chờ chia = tổng tiền đang có − Ví chính (dư tháng trước tự nằm trong Chờ chia, vượt thì bị trừ). Khoản quỹ do Chia tiêu dùng quản lý, Thu-Chi giữ bản sao `fin_budget_items` cập nhật qua event `budget.items.changed`. Chia tiêu dùng chỉ ĐỌC bảng `fin_*`; Thu-Chi chỉ ĐỌC `bud_*` để hiện các quỹ. Hai module không include nhau.
+
 
 ### 8.3 Cài đặt
 
@@ -1408,4 +1410,4 @@ Thư viện ngoài cần tải về ở Bước 1 (sẽ hỏi trước khi tải
 
 ### Thanh điều hướng: nhóm module
 
-`NavPane.cpp` đặt "Tổng quan" và "Tổng kết" lên đầu, rồi gom các module vào nhóm thu gọn mặc định (Kế hoạch & công việc, Tài chính & tiêu dùng, Học tập & tập trung, Sức khỏe & đời sống, Ghi chép & nội tâm; module chưa liệt kê vào nhóm "Khác"). Muốn xếp module mới vào nhóm có sẵn, thêm id của nó vào bảng `kGroups`. Các tab đang mở không còn được khôi phục khi chạy lại (chỉ mở "Tổng quan").
+`NavPane.cpp` đặt "Tổng quan" và "Tổng kết" lên đầu, rồi gom các module vào nhóm thu gọn mặc định (Kế hoạch & công việc, Tài chính & tiêu dùng, Học tập & tập trung, Ghi chép & nội tâm; module chưa liệt kê vào nhóm "Khác"). Muốn xếp module mới vào nhóm có sẵn, thêm id của nó vào bảng `kGroups`. Các tab đang mở không còn được khôi phục khi chạy lại (chỉ mở "Tổng quan").

@@ -3,8 +3,21 @@
 #include "Core/Sdk/Errors.h"
 #include "Core/Sdk/Money.h"
 #include "Core/Sdk/Color.h"
+#include "Core/Sdk/MoneyEdit.h"
 
 namespace finance {
+
+namespace {
+// Mọi ô nhập tiền trong các hộp thoại Tài chính: rời ô thì tự định dạng "1.000.000 đ".
+void FormatMoneyEdits(CWnd* dlg)
+{
+    for (UINT id : { IDC_FT_AMOUNT, IDC_FD_PRINCIPAL, IDC_FD_CLOSE_INTEREST, IDC_FB_AMOUNT, IDC_FP_EST,
+                     IDC_FP_MAX, IDC_FI_R_AMOUNT, IDC_FV_P_AMOUNT })
+        if (CWnd* w = dlg->GetDlgItem(id))
+            one::AttachMoneyFormat(w->GetSafeHwnd());
+}
+} // namespace
+
 
 using one::FormatMoney;
 
@@ -130,6 +143,7 @@ BEGIN_MESSAGE_MAP(CTxnDlg, CDialogEx)
     ON_EN_CHANGE(IDC_FT_AMOUNT, &CTxnDlg::OnChange)
     ON_CBN_SELCHANGE(IDC_FT_FROM, &CTxnDlg::OnChange)
     ON_CBN_SELCHANGE(IDC_FT_TO, &CTxnDlg::OnChange)
+    ON_CBN_SELCHANGE(IDC_FT_BUDGET, &CTxnDlg::OnChange)
 END_MESSAGE_MAP()
 
 CTxnDlg::CTxnDlg(FinanceService& svc, Transaction& txn, CWnd* parent, std::function<void(Transaction&)> save)
@@ -140,6 +154,8 @@ CTxnDlg::CTxnDlg(FinanceService& svc, Transaction& txn, CWnd* parent, std::funct
 BOOL CTxnDlg::OnInitDialog()
 {
     CDialogEx::OnInitDialog();
+    FormatMoneyEdits(this);
+    const int64_t pendingId = m_svc.PendingFundId();   // mọi khoản thu / chi ghi vào quỹ "Chờ chia"; quỹ riêng của từng khoản do Chia tiêu dùng tính
     m_funds = m_svc.Funds(true);
     m_budgets = m_svc.Budgets();
     m_sources = m_svc.Sources();
@@ -153,20 +169,20 @@ BOOL CTxnDlg::OnInitDialog()
                             : m_txn.kind == TxnKind::Expense ? L"khoản chi" : L"chuyển quỹ")).c_str());
     SetDtp(GetDlgItem(IDC_FT_DATE), m_txn.date.IsValid() ? m_txn.date : Date::Today());
     if (m_txn.amount > 0)
-        SetDlgItemTextW(IDC_FT_AMOUNT, FormatMoney(m_txn.amount, false).c_str());
+        SetDlgItemTextW(IDC_FT_AMOUNT, FormatMoney(m_txn.amount).c_str());
     SetDlgItemTextW(IDC_FT_DESC, m_txn.description.c_str());
 
-    // Quỹ mặc định: ví chính cho thu/chi.
-    std::optional<int64_t> wallet;
-    for (const auto& f : m_funds)
-        if (f.kind == FundKind::Wallet && !f.archived && !wallet)
-            wallet = f.id;
+    std::optional<int64_t> wallet = pendingId;
     FillFundCombo(m_from, m_funds, m_txn.fromFund ? m_txn.fromFund : wallet);
     FillFundCombo(m_to, m_funds, m_txn.toFund ? m_txn.toFund : wallet);
 
-    m_budget.AddString(L"(không)");
-    m_budget.SetItemData(0, 0);
-    m_budget.SetCurSel(0);
+    // Khoản chi chỉ chọn trong các quỹ chi tiêu (quỹ tiết kiệm đã bị ẩn bên Chia tiêu dùng); không có lựa chọn "(không)".
+    const bool isExpense = m_txn.kind == TxnKind::Expense;
+    if (!isExpense) {
+        m_budget.AddString(L"(không)");
+        m_budget.SetItemData(0, 0);
+        m_budget.SetCurSel(0);
+    }
     for (const auto& b : m_budgets) {
         if (!b.active && m_txn.budgetItem != b.id)
             continue;
@@ -175,23 +191,23 @@ BOOL CTxnDlg::OnInitDialog()
         if (m_txn.budgetItem == b.id)
             m_budget.SetCurSel(i);
     }
-    m_source.AddString(L"(không)");
-    m_source.SetItemData(0, 0);
-    m_source.SetCurSel(0);
+    if (isExpense && m_budget.GetCurSel() < 0 && m_budget.GetCount() > 0)
+        m_budget.SetCurSel(0);   // mặc định chọn quỹ đầu tiên
+    // Nguồn thu tự gõ khi ghi thu (ví dụ: Lương, Làm thêm, Mẹ cho). Các nguồn đã dùng trước đó hiện trong danh sách để chọn nhanh.
     for (const auto& s : m_sources) {
-        const int i = m_source.AddString(s.name.c_str());
-        m_source.SetItemData(i, static_cast<DWORD_PTR>(s.id));
+        m_source.AddString(s.name.c_str());
         if (m_txn.incomeSource == s.id)
-            m_source.SetCurSel(i);
+            m_source.SetWindowTextW(s.name.c_str());
     }
 
     const bool income = m_txn.kind == TxnKind::Income;
     const bool expense = m_txn.kind == TxnKind::Expense;
     auto show = [&](UINT id, bool on) { GetDlgItem(id)->ShowWindow(on ? SW_SHOW : SW_HIDE); };
-    show(IDC_FT_FROM, !income);
-    show(IDC_FT_FROM_LABEL, !income);
-    show(IDC_FT_TO, !expense);
-    show(IDC_FT_TO_LABEL, !expense);
+    const bool transfer = !income && !expense;   // chỉ khi sửa một giao dịch chuyển quỹ cũ mới hiện ô chọn quỹ
+    show(IDC_FT_FROM, transfer);
+    show(IDC_FT_FROM_LABEL, transfer);
+    show(IDC_FT_TO, transfer);
+    show(IDC_FT_TO_LABEL, transfer);
     show(IDC_FT_BUDGET, !income);
     show(IDC_FT_BUDGET_LABEL, !income);
     show(IDC_FT_SOURCE, income);
@@ -225,10 +241,54 @@ void CTxnDlg::OnChange()
         }
     };
     const int64_t a = amount.value_or(0);
-    if (m_txn.kind != TxnKind::Income)
-        line(ComboId(m_from), -a);
-    if (m_txn.kind != TxnKind::Expense)
+    if (m_txn.kind == TxnKind::Income) {
+        // Khoản thu vào "Chờ chia": hiện tổng tiền đang có (mọi quỹ cộng lại), không hiện số dư riêng một quỹ.
+        int64_t total = 0;
+        for (const auto& f : m_funds)
+            total += f.balance;
+        if (m_txn.id && m_txn.kind == TxnKind::Income)
+            total -= m_txn.amount;   // đang sửa: số dư hiện tại đã gồm khoản này
+        info += L"Tiền đang có: " + FormatMoney(total) + L" → " + FormatMoney(total + a) + L"\r\n";
+    } else if (m_txn.kind != TxnKind::Expense) {
+        line(ComboId(m_from), -a);   // chuyển quỹ cũ (chỉ còn khi sửa giao dịch cũ)
         line(ComboId(m_to), a);
+    }
+    // Khoản ngân sách của khoản chi: tháng này module Ngân sách chia cho khoản đó bao nhiêu, đã chi bao nhiêu, còn bao nhiêu.
+    if (m_txn.kind == TxnKind::Expense) {
+        if (auto bid = ComboId(m_budget)) {
+            const Date when = GetDtp(GetDlgItem(IDC_FT_DATE));
+            for (const auto& b : m_budgets) {
+                if (b.id != *bid)
+                    continue;
+                int64_t allocated = -1;   // -1: chưa chia (hoặc module Chia tiêu dùng không có)
+                try {
+                    auto& db = m_svc.Core().Db();
+                    if (one::QueryInt(db, "SELECT COUNT(*) FROM sqlite_master WHERE name = 'bud_limits'") > 0) {
+                        wchar_t mk[16];
+                        swprintf_s(mk, L"%04d-%02d", when.y, when.m);
+                        auto st = db.Prepare("SELECT amount FROM bud_limits WHERE month = ?1 AND item_uid = ?2");
+                        st->Bind(1, std::wstring(mk)).Bind(2, b.uid);
+                        if (st->Step())
+                            allocated = st->GetInt64(0);
+                    }
+                } catch (...) {
+                }
+                if (allocated < 0) {
+                    info += L"\"" + b.name + L"\" chưa được chia ngân sách tháng " + std::to_wstring(when.m) + L". Vào module Chia tiêu dùng để chia.";
+                    break;
+                }
+                int64_t spent = 0;
+                for (const auto& t : m_svc.Transactions(when.y * 100 + when.m, std::nullopt))
+                    if (t.kind == TxnKind::Expense && t.budgetItem == bid && t.id != m_txn.id)
+                        spent += t.amount;
+                const int64_t before = allocated - spent;
+                info += b.name + L" tháng " + std::to_wstring(when.m) + L": được chia " + FormatMoney(allocated) + L", còn " + FormatMoney(before) +
+                        L" → sau khoản này còn " + FormatMoney(before - a) +
+                        (before - a < 0 ? L"  (VƯỢT: phần vượt bị trừ vào quỹ tháng sau)" : L"");
+                break;
+            }
+        }
+    }
     SetDlgItemTextW(IDC_FT_BALANCE, info.c_str());
 }
 
@@ -241,6 +301,23 @@ void CTxnDlg::OnOK()
         AfxMessageBox(L"Số tiền phải lớn hơn 0.", MB_ICONWARNING);
         return;
     }
+    if (m_txn.kind == TxnKind::Expense && !ComboId(m_budget)) {
+        AfxMessageBox(L"Khoản chi phải thuộc một quỹ.\nChọn \"Quỹ\". Chưa có quỹ nào thì vào module Chia tiêu dùng, bấm \"Thêm khoản quỹ...\" để thêm.", MB_ICONWARNING);
+        m_budget.SetFocus();
+        return;
+    }
+    std::wstring sourceName;
+    if (m_txn.kind == TxnKind::Income) {
+        CString s;
+        m_source.GetWindowTextW(s);
+        s.Trim();
+        sourceName = static_cast<const wchar_t*>(s);
+        if (sourceName.empty()) {
+            AfxMessageBox(L"Nhập nguồn của khoản thu (ví dụ: Lương, Làm thêm, Mẹ cho).", MB_ICONWARNING);
+            m_source.SetFocus();
+            return;
+        }
+    }
     Transaction t = m_txn;
     t.amount = *amount;
     t.date = GetDtp(GetDlgItem(IDC_FT_DATE));
@@ -248,8 +325,11 @@ void CTxnDlg::OnOK()
     t.fromFund = m_txn.kind != TxnKind::Income ? ComboId(m_from) : std::nullopt;
     t.toFund = m_txn.kind != TxnKind::Expense ? ComboId(m_to) : std::nullopt;
     t.budgetItem = m_txn.kind != TxnKind::Income ? ComboId(m_budget) : std::nullopt;
-    t.incomeSource = m_txn.kind == TxnKind::Income ? ComboId(m_source) : std::nullopt;
     if (!TrySave(L"lưu giao dịch", [&] {
+            if (m_txn.kind == TxnKind::Income)
+                t.incomeSource = m_svc.EnsureIncomeSource(sourceName);   // chưa có nguồn này thì tự tạo
+            else
+                t.incomeSource = std::nullopt;
             if (m_save)
                 m_save(t);
             else
@@ -257,278 +337,6 @@ void CTxnDlg::OnOK()
         }))
         return;
     m_txn = t;
-    CDialogEx::OnOK();
-}
-
-// ===========================================================================
-// CSplitDlg
-// ===========================================================================
-
-BEGIN_MESSAGE_MAP(CSplitDlg, CDialogEx)
-    ON_CBN_SELCHANGE(IDC_FS_SOURCE, &CSplitDlg::OnChange)
-    ON_NOTIFY(DTN_DATETIMECHANGE, IDC_FS_DATE, &CSplitDlg::OnDateChange)
-    ON_NOTIFY(LVN_ITEMCHANGED, IDC_FS_LIST, &CSplitDlg::OnLineSelect)
-    ON_BN_CLICKED(IDC_FS_APPLY, &CSplitDlg::OnApplyLine)
-    ON_BN_CLICKED(IDC_FS_ADDLINE, &CSplitDlg::OnAddLine)
-    ON_BN_CLICKED(IDC_FS_DELLINE, &CSplitDlg::OnDelLine)
-    ON_BN_CLICKED(IDC_FS_RESET, &CSplitDlg::OnReset)
-    ON_BN_CLICKED(IDC_FS_LAST, &CSplitDlg::OnLast)
-    ON_EN_KILLFOCUS(IDC_FS_INCOME, &CSplitDlg::OnIncomeChange)
-END_MESSAGE_MAP()
-
-CSplitDlg::CSplitDlg(FinanceService& svc, CWnd* parent) : CDialogEx(IDD_FIN_SPLIT, parent), m_svc(svc)
-{
-}
-
-BOOL CSplitDlg::OnInitDialog()
-{
-    CDialogEx::OnInitDialog();
-    m_source.SubclassDlgItem(IDC_FS_SOURCE, this);
-    m_dest.SubclassDlgItem(IDC_FS_DEST, this);
-    m_list.SubclassDlgItem(IDC_FS_LIST, this);
-    SetupList(m_list, { { L"Khoản", 52 }, { L"Đi đâu", 22 }, { L"Số tiền", 26 } });
-    for (const auto& s : m_svc.Sources())
-        if (s.active)
-            m_sources.push_back(s);
-    for (size_t i = 0; i < m_sources.size(); ++i) {
-        m_source.AddString(m_sources[i].name.c_str());
-        m_source.SetItemData(static_cast<int>(i), static_cast<DWORD_PTR>(m_sources[i].id));
-    }
-    m_funds = m_svc.Funds();
-    m_dest.AddString(L"Ở lại ví (chi tiêu)");
-    m_dest.SetItemData(0, 0);
-    for (size_t i = 0; i < m_funds.size(); ++i) {
-        const int idx = m_dest.AddString((L"→ " + m_funds[i].name).c_str());
-        m_dest.SetItemData(idx, static_cast<DWORD_PTR>(m_funds[i].id));
-    }
-    static_cast<CEdit*>(GetDlgItem(IDC_FS_LINENAME))->SetCueBanner(L"tên dòng");
-    static_cast<CEdit*>(GetDlgItem(IDC_FS_AMOUNT))->SetCueBanner(L"số tiền");
-    m_source.SetCurSel(m_sources.empty() ? -1 : 0);
-    SetDtp(GetDlgItem(IDC_FS_DATE), Date::Today());
-    Refresh();
-    return TRUE;
-}
-
-std::optional<int64_t> CSplitDlg::DestFund() const
-{
-    const int sel = m_dest.GetCurSel();
-    const int64_t id = sel >= 0 ? static_cast<int64_t>(m_dest.GetItemData(sel)) : 0;
-    if (!id || (m_plan && id == m_plan->walletFundId))
-        return std::nullopt;
-    return id;
-}
-
-void CSplitDlg::SelectDest(std::optional<int64_t> fund)
-{
-    m_dest.SetCurSel(0);
-    if (fund)
-        for (int i = 0; i < m_dest.GetCount(); ++i)
-            if (static_cast<int64_t>(m_dest.GetItemData(i)) == *fund)
-                m_dest.SetCurSel(i);
-}
-
-void CSplitDlg::Refresh()
-{
-    m_list.DeleteAllItems();
-    m_plan.reset();
-    const int sel = m_source.GetCurSel();
-    if (sel < 0) {
-        SetDlgItemTextW(IDC_FS_SUMMARY, L"Chưa có nguồn thu nào. Thêm ở \"Nguồn thu & lương...\".");
-        GetDlgItem(IDOK)->EnableWindow(FALSE);
-        return;
-    }
-    try {
-        m_plan = m_svc.PrepareSplit(static_cast<int64_t>(m_source.GetItemData(sel)), GetDtp(GetDlgItem(IDC_FS_DATE)));
-    } catch (const std::exception& e) {
-        SetDlgItemTextW(IDC_FS_SUMMARY, one::WhatW(e).c_str());
-        GetDlgItem(IDOK)->EnableWindow(FALSE);
-        return;
-    }
-    m_filling = true;
-    SetDlgItemTextW(IDC_FS_INCOME, m_plan->income ? FormatMoney(m_plan->income, false).c_str() : L"");
-    m_filling = false;
-    FillLines(0);
-}
-
-void CSplitDlg::FillLines(int select)
-{
-    if (!m_plan)
-        return;
-    m_filling = true;
-    m_list.DeleteAllItems();
-    const std::wstring wallet = m_svc.FundName(m_plan->walletFundId);
-    for (int i = 0; i < static_cast<int>(m_plan->lines.size()); ++i) {
-        const SplitLine& l = m_plan->lines[static_cast<size_t>(i)];
-        m_list.InsertItem(i, l.text.c_str());
-        m_list.SetItemText(i, 1, l.toFund ? m_svc.FundName(*l.toFund).c_str() : (L"ở lại " + wallet).c_str());
-        m_list.SetItemText(i, 2, FormatMoney(l.amount).c_str());
-    }
-    if (select >= 0 && select < m_list.GetItemCount())
-        m_list.SetItemState(select, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
-    m_filling = false;
-    const int sel = m_list.GetNextItem(-1, LVNI_SELECTED);
-    if (sel >= 0) {
-        const SplitLine& l = m_plan->lines[static_cast<size_t>(sel)];
-        SetDlgItemTextW(IDC_FS_LINENAME, l.text.c_str());
-        SetDlgItemTextW(IDC_FS_AMOUNT, FormatMoney(l.amount, false).c_str());
-        SelectDest(l.toFund);
-    }
-    Recalc();
-}
-
-void CSplitDlg::Recalc()
-{
-    if (!m_plan)
-        return;
-    SplitPlan& p = *m_plan;
-    p.transferred = p.spending = 0;
-    for (const auto& l : p.lines)
-        (l.toFund ? p.transferred : p.spending) += l.amount;
-    p.unallocated = p.income - p.transferred - p.spending;
-    std::wstring s = L"Kỳ " + p.period.substr(5, 2) + L"/" + p.period.substr(0, 4) + L": thu " + FormatMoney(p.income) +
-                     L"\r\n• Chuyển vào quỹ: " + FormatMoney(p.transferred) + L"\r\n• Ở lại ví để chi tiêu: " +
-                     FormatMoney(p.spending) + L"\r\n• Chưa phân bổ (cũng ở lại ví): " + FormatMoney(p.unallocated);
-    if (p.unallocated < 0)
-        s += L"\r\n⚠ Tổng các dòng vượt thu nhập " + FormatMoney(-p.unallocated) + L".";
-    for (const auto& w : p.warnings)
-        if (w.find(L"vượt thu nhập") == std::wstring::npos)
-            s += L"\r\n⚠ " + w;
-    SetDlgItemTextW(IDC_FS_SUMMARY, s.c_str());
-    GetDlgItem(IDOK)->EnableWindow(!p.alreadyDone && p.income > 0);
-}
-
-void CSplitDlg::OnChange() { Refresh(); }
-
-void CSplitDlg::OnDateChange(NMHDR*, LRESULT* pResult)
-{
-    Refresh();
-    *pResult = 0;
-}
-
-void CSplitDlg::OnIncomeChange()
-{
-    if (m_filling || !m_plan)
-        return;
-    std::optional<int64_t> v;
-    if (!ReadMoney(this, IDC_FS_INCOME, L"thu nhập kỳ này", true, v))
-        return;
-    m_plan->income = *v;
-    Recalc();
-}
-
-void CSplitDlg::OnLineSelect(NMHDR* pNMHDR, LRESULT* pResult)
-{
-    *pResult = 0;
-    auto* nm = reinterpret_cast<NMLISTVIEW*>(pNMHDR);
-    if (m_filling || !m_plan || !(nm->uChanged & LVIF_STATE) || !(nm->uNewState & LVIS_SELECTED))
-        return;
-    const SplitLine& l = m_plan->lines[static_cast<size_t>(nm->iItem)];
-    SetDlgItemTextW(IDC_FS_LINENAME, l.text.c_str());
-    SetDlgItemTextW(IDC_FS_AMOUNT, FormatMoney(l.amount, false).c_str());
-    SelectDest(l.toFund);
-}
-
-void CSplitDlg::OnApplyLine()
-{
-    const int sel = m_list.GetNextItem(-1, LVNI_SELECTED);
-    if (!m_plan || sel < 0)
-        return;
-    std::optional<int64_t> v;
-    if (!ReadMoney(this, IDC_FS_AMOUNT, L"số tiền của dòng", true, v))
-        return;
-    SplitLine& l = m_plan->lines[static_cast<size_t>(sel)];
-    l.amount = *v;
-    l.toFund = DestFund();
-    const std::wstring name = Text(this, IDC_FS_LINENAME);
-    if (!name.empty())
-        l.text = name;
-    FillLines(sel);
-}
-
-void CSplitDlg::OnAddLine()
-{
-    if (!m_plan)
-        return;
-    std::optional<int64_t> v;
-    if (!ReadMoney(this, IDC_FS_AMOUNT, L"số tiền của dòng mới", true, v))
-        return;
-    SplitLine l;
-    l.text = Text(this, IDC_FS_LINENAME);
-    if (l.text.empty())
-        l.text = L"Khoản thêm tháng này";
-    l.amount = *v;
-    l.toFund = DestFund();
-    m_plan->lines.push_back(l);
-    FillLines(static_cast<int>(m_plan->lines.size()) - 1);
-}
-
-void CSplitDlg::OnDelLine()
-{
-    const int sel = m_list.GetNextItem(-1, LVNI_SELECTED);
-    if (!m_plan || sel < 0)
-        return;
-    m_plan->lines.erase(m_plan->lines.begin() + sel);
-    FillLines((std::min)(sel, static_cast<int>(m_plan->lines.size()) - 1));
-}
-
-void CSplitDlg::OnReset()
-{
-    Refresh();
-}
-
-void CSplitDlg::OnLast()
-{
-    if (!m_plan)
-        return;
-    const one::Json j = m_svc.Core().Settings().GetJson("split.last." + std::to_string(m_plan->sourceId));
-    if (!j.is_object() || !j.contains("lines") || !j["lines"].is_array()) {
-        AfxMessageBox(L"Chưa có lần chia lương nào trước đây cho nguồn thu này.", MB_ICONINFORMATION);
-        return;
-    }
-    m_plan->lines.clear();
-    for (const auto& x : j["lines"]) {
-        SplitLine l;
-        l.text = one::FromUtf8(x.value("text", std::string()));
-        l.amount = x.value("amount", int64_t{ 0 });
-        l.budgetItemId = x.value("budget", int64_t{ 0 });
-        if (x.contains("fund") && x["fund"].is_number_integer() && m_svc.Repo().GetFund(x["fund"].get<int64_t>()))
-            l.toFund = x["fund"].get<int64_t>();
-        m_plan->lines.push_back(l);
-    }
-    if (j.contains("income") && j["income"].is_number_integer() && m_plan->income <= 0)
-        m_plan->income = j["income"].get<int64_t>();
-    m_filling = true;
-    SetDlgItemTextW(IDC_FS_INCOME, FormatMoney(m_plan->income, false).c_str());
-    m_filling = false;
-    FillLines(0);
-}
-
-void CSplitDlg::OnOK()
-{
-    if (!m_plan)
-        return;
-    OnIncomeChange();
-    if (m_plan->income <= 0)
-        return;
-    if (m_plan->unallocated < 0 &&
-        AfxMessageBox(L"Tổng các dòng đang vượt thu nhập. Ví sẽ bị âm nếu chi hết. Vẫn chia?", MB_YESNO | MB_ICONWARNING) != IDYES)
-        return;
-    if (!TrySave(L"chia lương", [&] { m_svc.ExecuteSplit(*m_plan); }))
-        return;
-    // Nhớ cách chia lần này cho nút "Như tháng trước".
-    one::Json lines = one::Json::array();
-    for (const auto& l : m_plan->lines) {
-        one::Json x{ { "text", one::ToUtf8(l.text) }, { "amount", l.amount }, { "budget", l.budgetItemId } };
-        if (l.toFund)
-            x["fund"] = *l.toFund;
-        lines.push_back(std::move(x));
-    }
-    try {
-        m_svc.Core().Settings().SetJson("split.last." + std::to_string(m_plan->sourceId),
-                                        one::Json{ { "period", one::ToUtf8(m_plan->period) }, { "income", m_plan->income },
-                                                   { "lines", std::move(lines) } });
-    } catch (...) {
-    }
     CDialogEx::OnOK();
 }
 
@@ -556,13 +364,14 @@ CDepositDlg::CDepositDlg(FinanceService& svc, Deposit& d, CWnd* parent)
 BOOL CDepositDlg::OnInitDialog()
 {
     CDialogEx::OnInitDialog();
+    FormatMoneyEdits(this);
     SetWindowTextW(m_d.id ? L"Sửa sổ tiết kiệm" : L"Thêm sổ tiết kiệm");
     SetDlgItemTextW(IDC_FD_NAME, m_d.name.c_str());
     SetDlgItemTextW(IDC_FD_PLACE, m_d.place.c_str());
     static_cast<CEdit*>(GetDlgItem(IDC_FD_PLACE))->SetCueBanner(L"VD: Vietcombank, app MoMo, tiền mặt ở nhà...");
     CheckRadioButton(IDC_FD_TERM, IDC_FD_FLEX, m_d.kind == DepositKind::Flexible ? IDC_FD_FLEX : IDC_FD_TERM);
     if (m_d.principal)
-        SetDlgItemTextW(IDC_FD_PRINCIPAL, FormatMoney(m_d.principal, false).c_str());
+        SetDlgItemTextW(IDC_FD_PRINCIPAL, FormatMoney(m_d.principal).c_str());
     wchar_t rate[32];
     swprintf_s(rate, L"%g", m_d.rate);
     SetDlgItemTextW(IDC_FD_RATE, m_d.id || m_d.rate ? rate : L"");
@@ -669,13 +478,14 @@ CDepositCloseDlg::CDepositCloseDlg(FinanceService& svc, const Deposit& d, CWnd* 
 BOOL CDepositCloseDlg::OnInitDialog()
 {
     CDialogEx::OnInitDialog();
+    FormatMoneyEdits(this);
     const Date today = Date::Today();
     const DepositCycle c = CurrentCycle(m_d, today);
     Date when = today;
     if (m_d.kind == DepositKind::Term && c.maturity.IsValid() && c.maturity.ToSerial() < today.ToSerial())
         when = c.maturity;
     SetDtp(GetDlgItem(IDC_FD_CLOSE_DATE), when);
-    SetDlgItemTextW(IDC_FD_CLOSE_INTEREST, FormatMoney(AccruedInterest(m_d, when), false).c_str());
+    SetDlgItemTextW(IDC_FD_CLOSE_INTEREST, FormatMoney(AccruedInterest(m_d, when)).c_str());
     const std::wstring info = m_d.name + L" — gốc " + FormatMoney(c.principal) +
                               (m_d.kind == DepositKind::Term ? L", đáo hạn " + c.maturity.ToDisplay() : std::wstring()) +
                               L".\r\nNhập số lãi thực nhận (đã điền sẵn số ước tính).";
@@ -736,6 +546,7 @@ void CBudgetDlg::DoDataExchange(CDataExchange* pDX)
 BOOL CBudgetDlg::OnInitDialog()
 {
     CDialogEx::OnInitDialog();
+    FormatMoneyEdits(this);
     SetWindowTextW(m_work.id ? L"Sửa khoản ngân sách" : L"Thêm khoản ngân sách");
     m_funds = m_svc.Funds(false);
     SetDlgItemTextW(IDC_FB_NAME, m_work.name.c_str());
@@ -744,7 +555,7 @@ BOOL CBudgetDlg::OnInitDialog()
     CheckDlgButton(IDC_FB_ACTIVE, m_work.active ? BST_CHECKED : BST_UNCHECKED);
     SetDtp(GetDlgItem(IDC_FB_FROM), Date::Today().FirstOfMonth());
     if (int64_t now = m_work.AmountAt(Date::Today()))
-        SetDlgItemTextW(IDC_FB_AMOUNT, FormatMoney(now, false).c_str());
+        SetDlgItemTextW(IDC_FB_AMOUNT, FormatMoney(now).c_str());
 
     m_amounts.SubclassDlgItem(IDC_FB_AMOUNTS, this);
     SetupList(m_amounts, { { L"Áp dụng từ", 45 }, { L"Số tiền/tháng", 55 } });
@@ -902,15 +713,16 @@ CPlannedDlg::CPlannedDlg(FinanceService& svc, PlannedExpense& item, CWnd* parent
 BOOL CPlannedDlg::OnInitDialog()
 {
     CDialogEx::OnInitDialog();
+    FormatMoneyEdits(this);
     SetWindowTextW(m_item.id ? L"Sửa khoản chi lớn dự kiến" : L"Thêm khoản chi lớn dự kiến");
     m_funds = m_svc.Funds(false);
     m_fund.SubclassDlgItem(IDC_FP_FUND, this);
     m_status.SubclassDlgItem(IDC_FP_STATUS, this);
     SetDlgItemTextW(IDC_FP_TITLE, m_item.title.c_str());
     if (m_item.estimated)
-        SetDlgItemTextW(IDC_FP_EST, FormatMoney(*m_item.estimated, false).c_str());
+        SetDlgItemTextW(IDC_FP_EST, FormatMoney(*m_item.estimated).c_str());
     if (m_item.maxAmount)
-        SetDlgItemTextW(IDC_FP_MAX, FormatMoney(*m_item.maxAmount, false).c_str());
+        SetDlgItemTextW(IDC_FP_MAX, FormatMoney(*m_item.maxAmount).c_str());
     CheckDlgButton(IDC_FP_HAS_DUE, m_item.due ? BST_CHECKED : BST_UNCHECKED);
     CheckDlgButton(IDC_FP_DUE_MONTH, m_item.dueMonth ? BST_CHECKED : BST_UNCHECKED);
     SetDtp(GetDlgItem(IDC_FP_DUE), m_item.due.value_or(Date::Today()));
@@ -1028,6 +840,7 @@ CSourceDlg::CSourceDlg(FinanceService& svc, IncomeSource& src, CWnd* parent)
 BOOL CSourceDlg::OnInitDialog()
 {
     CDialogEx::OnInitDialog();
+    FormatMoneyEdits(this);
     SetWindowTextW(m_work.id ? L"Sửa nguồn thu" : L"Thêm nguồn thu");
     m_funds = m_svc.Funds(false);
     m_kind.SubclassDlgItem(IDC_FI_KIND, this);
@@ -1134,6 +947,7 @@ CSourcesDlg::CSourcesDlg(FinanceService& svc, CWnd* parent) : CDialogEx(IDD_FIN_
 BOOL CSourcesDlg::OnInitDialog()
 {
     CDialogEx::OnInitDialog();
+    FormatMoneyEdits(this);
     m_list.SubclassDlgItem(IDC_FI_LIST, this);
     SetupList(m_list, { { L"Nguồn thu", 32 }, { L"Loại", 18 }, { L"Nhận vào", 22 }, { L"Mức hiện hành", 28 } });
     Fill();
@@ -1222,6 +1036,7 @@ void CSavingsDlg::DoDataExchange(CDataExchange* pDX)
 BOOL CSavingsDlg::OnInitDialog()
 {
     CDialogEx::OnInitDialog();
+    FormatMoneyEdits(this);
     SetWindowTextW(m_work.id ? L"Sửa đường kế hoạch tích lũy" : L"Thêm đường kế hoạch tích lũy");
     m_funds = m_svc.Funds(false);
     m_scope.SubclassDlgItem(IDC_FV_SCOPE, this);
@@ -1263,7 +1078,7 @@ void CSavingsDlg::OnPointSelect(NMHDR*, LRESULT* pResult)
     const int s = Selected(m_points);
     if (s >= 0) {
         SetDtp(GetDlgItem(IDC_FV_P_DATE), m_work.points[static_cast<size_t>(s)].date);
-        SetDlgItemTextW(IDC_FV_P_AMOUNT, FormatMoney(m_work.points[static_cast<size_t>(s)].amount, false).c_str());
+        SetDlgItemTextW(IDC_FV_P_AMOUNT, FormatMoney(m_work.points[static_cast<size_t>(s)].amount).c_str());
     }
     *pResult = 0;
 }

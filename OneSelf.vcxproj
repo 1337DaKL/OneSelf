@@ -183,6 +183,8 @@
     <ClInclude Include="Core\Sdk\ResourceIcon.h" />
     <ClInclude Include="Core\UI\LookupEditorDlg.h" />
     <ClInclude Include="Core\UI\HistoryDlg.h" />
+    <ClInclude Include="Core\Services\PinLock.h" />
+    <ClInclude Include="Core\UI\PinDlg.h" />
     <ClInclude Include="Core\UI\CornerBadge.h" />
     <ClInclude Include="Core\UI\MessageDlg.h" />
   </ItemGroup>
@@ -208,6 +210,8 @@
     <ClCompile Include="Core\UI\DataPortDlgs.cpp" />
     <ClCompile Include="Core\UI\LookupEditorDlg.cpp" />
     <ClCompile Include="Core\UI\HistoryDlg.cpp" />
+    <ClCompile Include="Core\Services\PinLock.cpp" />
+    <ClCompile Include="Core\UI\PinDlg.cpp" />
     <ClCompile Include="Core\UI\CornerBadge.cpp" />
     <ClCompile Include="Core\UI\MessageDlg.cpp" />
   </ItemGroup>
@@ -280,6 +284,8 @@
     <ClInclude Include="Modules\Finance\Model\FinanceTypes.h" />
     <ClInclude Include="Modules\Finance\Repo\FinanceRepository.h" />
     <ClInclude Include="Modules\Finance\Service\FinanceService.h" />
+    <ClInclude Include="Modules\Finance\Service\TelegramIntake.h" />
+    <ClCompile Include="Modules\Finance\Service\TelegramIntake.cpp" />
     <ClInclude Include="Modules\Finance\Json\FinanceJson.h" />
     <ClInclude Include="Modules\Finance\Views\FinanceDialogs.h" />
     <ClInclude Include="Modules\Finance\Views\FinanceView.h" />
@@ -371,33 +377,7 @@
     <None Include="Modules\DailyQuestion\res\DailyQ.ico" />
   </ItemGroup>
 
-  <!-- Module Focus -->
-  <ItemGroup>
-    <ClInclude Include="Modules\Focus\FocusRes.h" />
-    <ClInclude Include="Modules\Focus\FocusRepository.h" />
-    <ClInclude Include="Modules\Focus\FocusTracker.h" />
-    <ClInclude Include="Modules\Focus\FocusAlert.h" />
-    <ClInclude Include="Modules\Focus\FocusView.h" />
-    <ClCompile Include="Modules\Focus\FocusModule.cpp" />
-    <ClCompile Include="Modules\Focus\FocusRepository.cpp" />
-    <ClCompile Include="Modules\Focus\FocusTracker.cpp" />
-    <ClCompile Include="Modules\Focus\FocusAlert.cpp" />
-    <ClCompile Include="Modules\Focus\FocusView.cpp" />
-    <ResourceCompile Include="Modules\Focus\Focus.rc" />
-    <None Include="Modules\Focus\res\Focus.ico" />
-  </ItemGroup>
 
-  <!-- Module Shopping -->
-  <ItemGroup>
-    <ClInclude Include="Modules\Shopping\ShopRes.h" />
-    <ClInclude Include="Modules\Shopping\ShopRepository.h" />
-    <ClInclude Include="Modules\Shopping\ShopView.h" />
-    <ClCompile Include="Modules\Shopping\ShopModule.cpp" />
-    <ClCompile Include="Modules\Shopping\ShopRepository.cpp" />
-    <ClCompile Include="Modules\Shopping\ShopView.cpp" />
-    <ResourceCompile Include="Modules\Shopping\Shopping.rc" />
-    <None Include="Modules\Shopping\res\Shopping.ico" />
-  </ItemGroup>
 
   <!-- Module Summary -->
   <ItemGroup>
@@ -435,6 +415,18 @@
     <None Include="Modules\Budget\res\Budget.ico" />
   </ItemGroup>
 
+  <!-- Module Savings -->
+  <ItemGroup>
+    <ClInclude Include="Modules\Savings\SavRes.h" />
+    <ClInclude Include="Modules\Savings\SavingsRepository.h" />
+    <ClInclude Include="Modules\Savings\SavingsView.h" />
+    <ClCompile Include="Modules\Savings\SavingsRepository.cpp" />
+    <ClCompile Include="Modules\Savings\SavingsView.cpp" />
+    <ClCompile Include="Modules\Savings\SavingsModule.cpp" />
+    <ResourceCompile Include="Modules\Savings\Savings.rc" />
+    <None Include="Modules\Savings\res\Savings.ico" />
+  </ItemGroup>
+
   <!-- Module Cloud (core) -->
   <ItemGroup>
     <ClInclude Include="Core\Sdk\Period.h" />
@@ -447,6 +439,10 @@
   <!-- Module CloudSync (core) -->
   <ItemGroup>
     <ClInclude Include="Core\Services\CloudSync.h" />
+    <ClInclude Include="Core\Services\TelegramBot.h" />
+    <ClInclude Include="Core\UI\TelegramDlg.h" />
+    <ClCompile Include="Core\Services\TelegramBot.cpp" />
+    <ClCompile Include="Core\UI\TelegramDlg.cpp" />
     <ClCompile Include="Core\Services\CloudSync.cpp" />
   </ItemGroup>
 
@@ -462,18 +458,6 @@
     <ClCompile Include="Modules\Vault\VaultView.cpp" />
     <ResourceCompile Include="Modules\Vault\Vault.rc" />
     <None Include="Modules\Vault\res\Vault.ico" />
-  </ItemGroup>
-
-  <!-- Module Meals -->
-  <ItemGroup>
-    <ClInclude Include="Modules\Meals\MealsRes.h" />
-    <ClInclude Include="Modules\Meals\MealsService.h" />
-    <ClInclude Include="Modules\Meals\MealsView.h" />
-    <ClCompile Include="Modules\Meals\MealsModule.cpp" />
-    <ClCompile Include="Modules\Meals\MealsService.cpp" />
-    <ClCompile Include="Modules\Meals\MealsView.cpp" />
-    <ResourceCompile Include="Modules\Meals\Meals.rc" />
-    <None Include="Modules\Meals\res\Meals.ico" />
   </ItemGroup>
 
   <!-- Module Calendar -->

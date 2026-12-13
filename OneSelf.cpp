@@ -1,6 +1,7 @@
 // OneSelf.cpp : khởi tạo ứng dụng.
 
 #include "pch.h"
+#include "Core/UI/PinDlg.h"
 #include "framework.h"
 #include "OneSelf.h"
 #include "Core/UI/MessageDlg.h"
@@ -162,6 +163,9 @@ BOOL COneSelfApp::InitInstance()
         m_core.CoreSettings().SetInt("ui.layoutVersion", kUiLayoutVersion);
     }
 
+    // ---- Mở ứng dụng bằng tay: hỏi mã PIN ngay, trước khi dựng bất cứ cửa sổ nào. Khởi động cùng Windows (/tray) cũng hỏi PIN ngay; nhập đúng mới vào ứng dụng.
+    const bool unlocked = CPinDlg::Gate(m_core.CoreSettings());
+
     // ---- Cửa sổ chính
     auto* frame = new CMainFrame(m_core);
     if (!frame->LoadFrame(IDR_MAINFRAME)) {
@@ -172,9 +176,7 @@ BOOL COneSelfApp::InitInstance()
     m_core.AttachShell(frame);
     frame->OnCoreReady();
 
-    // /tray: khởi động cùng Windows -> không hiện cửa sổ; chỉ biểu tượng ở khay + một biểu tượng tròn ở góc màn hình, bấm vào mới mở ứng dụng.
-    const bool startInTray = m_lpCmdLine && wcsstr(m_lpCmdLine, L"/tray") != nullptr;
-    if (startInTray) {
+    if (!unlocked || CCornerBadge::WasHidden()) {   // chưa nhập đúng PIN, hoặc lần trước thoát khi đang ẩn: chỉ hiện biểu tượng nhỏ ở góc (đúng vị trí đã kéo tới)
         frame->ShowCornerBadge();
     } else {
         // Luôn mở phóng to toàn màn hình (trừ khi shortcut yêu cầu chạy thu nhỏ).
@@ -182,6 +184,7 @@ BOOL COneSelfApp::InitInstance()
                                m_nCmdShow == SW_SHOWMINNOACTIVE || m_nCmdShow == SW_FORCEMINIMIZE;
         frame->ShowWindow(minimized ? m_nCmdShow : SW_SHOWMAXIMIZED);
         frame->UpdateWindow();
+        CCornerBadge::SetHiddenState(false);
     }
 
     m_core.NotifyStarted();

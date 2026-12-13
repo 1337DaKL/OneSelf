@@ -3,7 +3,6 @@
 //
 #define IDI_FINANCE                     3000
 #define IDD_FIN_TXN                     3001
-#define IDD_FIN_SPLIT                   3002
 #define IDD_FIN_BUDGET                  3003
 #define IDD_FIN_PLANNED                 3004
 #define IDD_FIN_SOURCES                 3005
@@ -28,19 +27,6 @@
 #define IDC_FT_BALANCE                  3113
 
 // ---- Chia lương
-#define IDC_FS_SOURCE                   3120
-#define IDC_FS_DATE                     3122
-#define IDC_FS_LIST                     3123
-#define IDC_FS_SUMMARY                  3124
-#define IDC_FS_INCOME                   3125
-#define IDC_FS_AMOUNT                   3126
-#define IDC_FS_DEST                     3127
-#define IDC_FS_APPLY                    3128
-#define IDC_FS_ADDLINE                  3129
-#define IDC_FS_DELLINE                  3130
-#define IDC_FS_RESET                    3131
-#define IDC_FS_LAST                     3132
-#define IDC_FS_LINENAME                 3133
 
 // ---- Khoản ngân sách
 #define IDC_FB_NAME                     3130
@@ -143,7 +129,6 @@
 #define ID_FIN_INCOME                   35001
 #define ID_FIN_EXPENSE                  35002
 #define ID_FIN_TRANSFER                 35003
-#define ID_FIN_SPLIT                    35004
 #define ID_FIN_TXN_EDIT                 35005
 #define ID_FIN_TXN_DELETE               35006
 #define ID_FIN_FUNDS                    35007
@@ -166,3 +151,4 @@
 #define ID_FIN_DEPOSIT_EDIT             35024
 #define ID_FIN_DEPOSIT_DELETE           35025
 #define ID_FIN_DEPOSIT_CLOSE            35026
+#define ID_FIN_CLEAR                    35030

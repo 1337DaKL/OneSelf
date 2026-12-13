@@ -1,0 +1,112 @@
+{
+  "format": "oneself-data",
+  "formatVersion": 1,
+  "exportedAt": "2026-12-13T00:00:00",
+  "app": "OneSelf import",
+  "modules": {
+    "planner": {
+      "dataVersion": 1,
+      "data": {
+        "catalogs": {
+          "statuses": [
+            { "id": "todo",      "name": "Chưa làm", "category": "todo",      "color": "#9AA0A6", "default": true },
+            { "id": "doing",     "name": "Đang làm", "category": "doing",     "color": "#1A73E8" },
+            { "id": "done",      "name": "Xong",     "category": "done",      "color": "#188038" },
+            { "id": "deferred",  "name": "Hoãn",     "category": "deferred",  "color": "#F9AB00" },
+            { "id": "cancelled", "name": "Hủy",      "category": "cancelled", "color": "#D93025" }
+          ],
+          "priorities": [
+            { "id": "high",   "name": "Cao",         "level": 3, "color": "#D93025" },
+            { "id": "normal", "name": "Bình thường", "level": 2, "color": "#1A73E8" },
+            { "id": "low",    "name": "Thấp",        "level": 1, "color": "#9AA0A6" }
+          ],
+          "tags": [
+            { "id": "hoc", "name": "Học", "color": "#1A73E8" }
+          ],
+          "kinds": [
+            { "id": "phase",     "name": "Giai đoạn", "allowChildren": true,  "isPoint": false, "countsProgress": true },
+            { "id": "goal",      "name": "Mục tiêu",  "allowChildren": true,  "isPoint": false, "countsProgress": true },
+            { "id": "task",      "name": "Task",      "allowChildren": true,  "isPoint": false, "countsProgress": true },
+            { "id": "milestone", "name": "Mốc",       "allowChildren": false, "isPoint": true,  "countsProgress": true }
+          ]
+        },
+        "plans": [
+          {
+            "id": "plan-ielts-7",
+            "title": "Ielts 7.0",
+            "description": "Từ mất gốc tới IELTS 7.0 trước khi xong thạc sĩ (9/2029). Nhịp học: nghe lúc đi lại mỗi ngày + 45–60 phút buổi tối + vài giờ cuối tuần; khi đi học thạc sĩ giảm còn khoảng 4–6 giờ/tuần. Mỗi giai đoạn có thi thử để đo band thật.",
+            "start": "2026-12",
+            "end": "2029-09",
+            "state": "active",
+            "version": 1,
+            "items": [
+              {
+                "id": "ielts-ph1", "kind": "phase", "title": "GĐ1 — Làm quen từ con số 0 (12/2026–03/2027)",
+                "start": "2026-12", "due": "2027-03", "status": "todo", "priority": "high", "tags": ["hoc"],
+                "children": [
+                  { "id": "ielts-1a", "kind": "goal", "title": "Phát âm: học bảng IPA, đọc đúng nguyên âm/phụ âm cơ bản", "due": "2027-01-31", "status": "todo", "tags": ["hoc"] },
+                  { "id": "ielts-1b", "kind": "goal", "title": "Ngữ pháp nền: to be, thì hiện tại/quá khứ/tương lai, cấu trúc câu đơn", "due": "2027-03-15", "status": "todo", "tags": ["hoc"] },
+                  { "id": "ielts-1c", "kind": "goal", "title": "Học 1.000 từ thông dụng nhất (thẻ ghi nhớ, 10–15 từ/ngày)", "due": "2027-03-31", "status": "todo", "tags": ["hoc"] },
+                  { "id": "ielts-1d", "kind": "goal", "title": "Mỗi ngày nghe 20–30 phút tiếng Anh chậm lúc đi lại", "due": "2027-03-31", "status": "todo", "tags": ["hoc"] },
+                  { "id": "ielts-1m", "kind": "milestone", "title": "Thi thử lần 1 — mục tiêu ≈ 3.5", "due": "2027-03-31", "status": "todo", "priority": "high", "tags": ["hoc"], "criteria": "Làm bài kiểm tra trình độ/IELTS thử đủ 4 kỹ năng để biết band thật" }
+                ]
+              },
+              {
+                "id": "ielts-ph2", "kind": "phase", "title": "GĐ2 — Nền tảng vững (04/2027–08/2027)",
+                "start": "2027-04", "due": "2027-08", "status": "todo", "priority": "high", "tags": ["hoc"],
+                "children": [
+                  { "id": "ielts-2a", "kind": "goal", "title": "Ngữ pháp trung cấp: hoàn thành, so sánh, câu phức, câu điều kiện", "due": "2027-06-30", "status": "todo", "tags": ["hoc"] },
+                  { "id": "ielts-2b", "kind": "goal", "title": "Từ vựng đạt 2.500 từ; đọc tài liệu bảo mật tiếng Anh dễ mỗi tuần", "due": "2027-08-31", "status": "todo", "tags": ["hoc"] },
+                  { "id": "ielts-2c", "kind": "goal", "title": "Viết đoạn văn 5–7 câu; nói tự giới thiệu và chủ đề quen thuộc 1–2 phút", "due": "2027-08-31", "status": "todo", "tags": ["hoc"] },
+                  { "id": "ielts-2d", "kind": "goal", "title": "Tìm giáo viên/bạn học để sửa Writing và Speaking (1 buổi/tuần hoặc 2 tuần/lần)", "due": "2027-06-30", "status": "todo", "tags": ["hoc"] },
+                  { "id": "ielts-2m", "kind": "milestone", "title": "Thi thử lần 2 — mục tiêu ≈ 4.5–5.0", "due": "2027-08-31", "status": "todo", "priority": "high", "tags": ["hoc"], "criteria": "Trước khi bắt đầu thạc sĩ" }
+                ]
+              },
+              {
+                "id": "ielts-ph3", "kind": "phase", "title": "GĐ3 — Vào format IELTS, song song thạc sĩ (09/2027–02/2028)",
+                "start": "2027-09", "due": "2028-02", "status": "todo", "tags": ["hoc"],
+                "children": [
+                  { "id": "ielts-3a", "kind": "goal", "title": "Làm quen đủ dạng bài Listening và Reading (Cambridge 1–2 đề/tuần, có bấm giờ)", "due": "2028-02-29", "status": "todo", "tags": ["hoc"] },
+                  { "id": "ielts-3b", "kind": "goal", "title": "Writing Task 1 (biểu đồ) cơ bản và Task 2 mở bài/kết bài; nộp bài cho người sửa", "due": "2028-02-29", "status": "todo", "tags": ["hoc"] },
+                  { "id": "ielts-3c", "kind": "goal", "title": "Speaking Part 1 trôi chảy; từ vựng đạt 4.000 từ", "due": "2028-02-29", "status": "todo", "tags": ["hoc"] },
+                  { "id": "ielts-3m", "kind": "milestone", "title": "Thi thử lần 3 — mục tiêu ≈ 5.0–5.5", "due": "2028-02-29", "status": "todo", "priority": "high", "tags": ["hoc"] }
+                ]
+              },
+              {
+                "id": "ielts-ph4", "kind": "phase", "title": "GĐ4 — Lên 6.0 (03/2028–08/2028)",
+                "start": "2028-03", "due": "2028-08", "status": "todo", "tags": ["hoc"],
+                "children": [
+                  { "id": "ielts-4a", "kind": "goal", "title": "Writing Task 2: đủ 4 dạng bài chính, viết 1 bài/tuần có người chấm", "due": "2028-08-31", "status": "todo", "tags": ["hoc"] },
+                  { "id": "ielts-4b", "kind": "goal", "title": "Speaking Part 2 và 3: nói đủ 1–2 phút, mở rộng ý, ghi âm và nghe lại", "due": "2028-08-31", "status": "todo", "tags": ["hoc"] },
+                  { "id": "ielts-4c", "kind": "goal", "title": "Reading: kỹ năng skim/scan, đạt 24+/40 khi làm đề thật; từ vựng 5.500 từ", "due": "2028-08-31", "status": "todo", "tags": ["hoc"] },
+                  { "id": "ielts-4m", "kind": "milestone", "title": "Thi thử lần 4 — mục tiêu ≈ 5.5–6.0", "due": "2028-08-31", "status": "todo", "priority": "high", "tags": ["hoc"], "criteria": "Nếu còn dưới 5.5 thì đánh giá lại kế hoạch: nhắm 6.5 thay vì 7.0" }
+                ]
+              },
+              {
+                "id": "ielts-ph5", "kind": "phase", "title": "GĐ5 — Lên 6.5 (09/2028–02/2029)",
+                "start": "2028-09", "due": "2029-02", "status": "todo", "tags": ["hoc"],
+                "children": [
+                  { "id": "ielts-5a", "kind": "goal", "title": "Từ vựng học thuật (AWL) và collocation; dùng được trong Writing/Speaking", "due": "2029-02-28", "status": "todo", "tags": ["hoc"] },
+                  { "id": "ielts-5b", "kind": "goal", "title": "Mỗi tháng 1 đề Writing hoàn chỉnh (Task 1 + Task 2) trong 60 phút", "due": "2029-02-28", "status": "todo", "tags": ["hoc"] },
+                  { "id": "ielts-5c", "kind": "goal", "title": "Listening ≥ 30/40 và Reading ≥ 28/40 ổn định trên đề thử", "due": "2029-02-28", "status": "todo", "tags": ["hoc"] },
+                  { "id": "ielts-5m", "kind": "milestone", "title": "Thi thử lần 5 — mục tiêu ≈ 6.5", "due": "2029-02-28", "status": "todo", "priority": "high", "tags": ["hoc"] }
+                ]
+              },
+              {
+                "id": "ielts-ph6", "kind": "phase", "title": "GĐ6 — Về đích 7.0 (03/2029–09/2029)",
+                "start": "2029-03", "due": "2029-09", "status": "todo", "priority": "high", "tags": ["hoc"],
+                "children": [
+                  { "id": "ielts-6a", "kind": "goal", "title": "Luyện đề trọn bộ (4 kỹ năng) mỗi 2 tuần, bấm giờ đúng thật; sửa điểm yếu nhất", "due": "2029-06-30", "status": "todo", "tags": ["hoc"] },
+                  { "id": "ielts-6b", "kind": "goal", "title": "Đăng ký thi thật khi thi thử ổn định ≥ 6.5–7.0", "due": "2029-05-31", "status": "todo", "tags": ["hoc"] },
+                  { "id": "ielts-6m1", "kind": "milestone", "title": "Thi IELTS thật lần 1", "due": "2029-06-30", "status": "todo", "priority": "high", "tags": ["hoc"], "criteria": "Mục tiêu 7.0; ít nhất 6.5" },
+                  { "id": "ielts-6m2", "kind": "milestone", "title": "Thi lại (nếu cần) — dự phòng", "due": "2029-08-31", "status": "todo", "tags": ["hoc"], "criteria": "Chỉ khi lần 1 chưa đạt, còn kịp nộp bằng cho trường" },
+                  { "id": "ielts-6m3", "kind": "milestone", "title": "Có chứng chỉ IELTS 7.0", "due": "2029-09-30", "status": "todo", "priority": "high", "tags": ["hoc"] }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

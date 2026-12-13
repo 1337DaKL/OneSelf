@@ -51,14 +51,12 @@ struct Kpi {
 struct DayPoint {
     one::Date date;
     int       studySec = 0;
-    int       socialSec = 0;
 };
 
 struct Report {
     std::wstring         title;
     std::vector<Kpi>      kpis;
     std::vector<DayPoint> daily;        // rỗng với báo cáo theo ngày
-    int                   socialLimitSec = 0;   // hạn mức mạng xã hội mỗi ngày (vẽ đường nét đứt)
     std::vector<Section> sections;
     std::wstring         PlainText() const;
 };

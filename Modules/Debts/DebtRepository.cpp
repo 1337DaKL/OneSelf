@@ -80,6 +80,69 @@ std::optional<Direction> DirectionFromCode(const std::string& c)
     return std::nullopt;
 }
 
+int DefaultQuyIndex(const std::vector<QuyOption>& quy)
+{
+    int best = quy.empty() ? -1 : 0;
+    for (size_t i = 0; i < quy.size(); ++i) {
+        std::wstring lo = quy[i].name;
+        if (!lo.empty())
+            ::CharLowerBuffW(lo.data(), static_cast<DWORD>(lo.size()));
+        if (lo.find(L"dự phòng") != std::wstring::npos)
+            return static_cast<int>(i);
+        if (best >= 0 && quy[i].Remaining() > quy[static_cast<size_t>(best)].Remaining())
+            best = static_cast<int>(i);
+    }
+    return best;
+}
+
+std::vector<QuyOption> DebtRepository::Quy()
+{
+    std::vector<QuyOption> v;
+    auto& db = core_.Db();
+    if (one::QueryInt(db, "SELECT COUNT(*) FROM sqlite_master WHERE name IN ('bud_items', 'bud_limits', 'fin_transactions', 'fin_budget_items')") < 4)
+        return v;
+    const one::Date today = one::Date::Today();
+    wchar_t mk[16];
+    swprintf_s(mk, L"%04d-%02d", today.y, today.m);
+    auto st = db.Prepare("SELECT i.uid, i.name, COALESCE(l.amount, 0) FROM bud_items i LEFT JOIN bud_limits l ON l.item_uid = i.uid AND l.month = ?1 "
+                         "WHERE i.active = 1 AND i.kind = 'spend' ORDER BY i.sort_order, i.name");
+    st->Bind(1, std::wstring(mk));
+    while (st->Step())
+        v.push_back({ st->GetText(0), st->GetText(1), st->GetInt64(2), 0 });
+    for (auto& q : v) {
+        auto sp = db.Prepare("SELECT COALESCE(SUM(t.amount), 0) FROM fin_transactions t JOIN fin_budget_items fi ON fi.id = t.budget_item_id "
+                             "WHERE t.kind = 'expense' AND fi.uid = ?1 AND substr(t.txn_date, 1, 7) = ?2");
+        sp->Bind(1, q.uid).Bind(2, std::wstring(mk));
+        if (sp->Step())
+            q.spent = sp->GetInt64(0);
+    }
+    return v;
+}
+
+void DebtRepository::RequireQuy(const std::wstring& quyUid, int64_t amount)
+{
+    if (quyUid.empty())
+        throw one::Error(L"Chọn quỹ để lấy tiền (thêm quỹ trong module Chia tiêu dùng nếu chưa có)");
+    for (const auto& q : Quy())
+        if (q.uid == quyUid) {
+            if (amount > q.Remaining())
+                throw one::Error(L"Quỹ \"" + q.name + L"\" tháng này chỉ còn " + one::FormatMoney(q.Remaining()) + L", không đủ " + one::FormatMoney(amount) +
+                                 L". Chọn quỹ khác hoặc chia thêm tiền vào quỹ này ở Chia tiêu dùng.");
+            return;
+        }
+    throw one::Error(L"Không tìm thấy quỹ đã chọn");
+}
+
+void DebtRepository::CashOut(int64_t amount, const std::wstring& quyUid, const std::wstring& description)
+{
+    core_.Events().Publish({ "debts.cash.out", L"", one::Json{ { "amount", amount }, { "item", one::ToUtf8(quyUid) }, { "description", one::ToUtf8(description) } } });
+}
+
+void DebtRepository::CashIn(int64_t amount, const std::wstring& source, const std::wstring& description)
+{
+    core_.Events().Publish({ "debts.cash.in", L"", one::Json{ { "amount", amount }, { "source", one::ToUtf8(source) }, { "description", one::ToUtf8(description) } } });
+}
+
 void DebtRepository::Publish()
 {
     core_.Events().Publish({ "debts.changed", L"", one::Json::object() });
@@ -192,6 +255,8 @@ int64_t DebtRepository::Save(Debt d)
         throw one::Error(L"Hạn trả không được trước ngày vay");
     if (d.ratePct && (*d.ratePct < 0 || *d.ratePct > 1000))
         throw one::Error(L"Lãi suất phải từ 0 đến 1000 %/năm");
+    if (d.id == 0 && d.direction == Direction::Lent)
+        RequireQuy(d.quyUid, d.principal);   // cho người khác vay: tiền lấy từ một quỹ (mặc định Dự phòng tháng)
 
     auto& db = core_.Db();
     one::Transaction tx(db);
@@ -210,6 +275,10 @@ int64_t DebtRepository::Save(Debt d)
         st->Step();
         d.id = db.LastInsertId();
         core_.History().Record(L"debt", d.uid, one::ChangeAction::Create, L"Khoản nợ", L"", desc);
+        if (d.direction == Direction::Lent)
+            CashOut(d.principal, d.quyUid, L"Cho " + d.person + L" vay");   // chi từ quỹ
+        else
+            CashIn(d.principal, L"Vay nợ", L"Vay " + d.person);           // mình đi vay: tiền về Chờ chia
     } else {
         auto old = Get(d.id);
         if (!old)
@@ -282,6 +351,8 @@ int64_t DebtRepository::AddPayment(Payment p)
     if (!p.date.IsValid())
         throw one::Error(L"Ngày không hợp lệ");
     p.note = Trim(p.note);
+    if (debt->debt.direction == Direction::Owe)
+        RequireQuy(p.quyUid, p.amount);   // mình trả nợ: lấy từ một quỹ (mặc định Dự phòng tháng)
     auto& db = core_.Db();
     one::Transaction tx(db);
     if (p.uid.empty())
@@ -293,6 +364,10 @@ int64_t DebtRepository::AddPayment(Payment p)
     const bool paidOff = debt->remaining - p.amount <= 0;
     core_.History().Record(L"debt", debt->debt.uid, one::ChangeAction::Update, debt->debt.direction == Direction::Owe ? L"Đã trả" : L"Đã thu",
                            L"", debt->debt.person + L" · " + one::FormatMoney(p.amount) + (paidOff ? L" · hết nợ" : L""));
+    if (debt->debt.direction == Direction::Lent)
+        CashIn(p.amount, L"Thu hồi nợ", debt->debt.person + L" trả nợ");        // họ trả: về thẳng Chờ chia
+    else
+        CashOut(p.amount, p.quyUid, L"Trả nợ " + debt->debt.person);            // mình trả: chi từ quỹ
     Publish();
     tx.Commit();
     try {

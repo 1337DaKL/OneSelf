@@ -4,6 +4,7 @@
 #include "Core/Sdk/Errors.h"
 #include "Core/Sdk/Money.h"
 #include "Core/Sdk/Text.h"
+#include "Core/Sdk/MoneyEdit.h"
 #include <algorithm>
 
 namespace debts {
@@ -151,7 +152,7 @@ protected:
 // ---------------------------------------------------------------------------
 class CDebtDlg : public CFormDlg {
 public:
-    CDebtDlg(CWnd* owner, DebtRepository& repo, Debt d) : CFormDlg(owner), m_repo(repo), m_debt(std::move(d)) {}
+    CDebtDlg(CWnd* owner, DebtRepository& repo, Debt d, std::vector<QuyOption> quy) : CFormDlg(owner), m_repo(repo), m_debt(std::move(d)), m_quy(std::move(quy)) {}
     const Debt& Result() const { return m_debt; }
     INT_PTR Run() { return RunTemplate(*this, m_debt.id ? L"Sửa khoản nợ" : L"Thêm khoản nợ", m_owner); }
 
@@ -163,11 +164,16 @@ protected:
         Label(L"Loại:");
         Combo(m_dir, IDC_DB_DIR);
         Next();
+        Label(L"Lấy tiền từ quỹ:");
+        m_quyLabel = m_labels.back().get();
+        Combo(m_quyCombo, IDC_DB_QUY);
+        Next();
         Label(L"Người:");
         Combo(m_person, IDC_DB_PERSON, CBS_DROPDOWN | CBS_AUTOHSCROLL);
         Next();
         Label(L"Số tiền (gốc):");
         Edit(m_amount, IDC_DB_AMOUNT);
+        one::AttachMoneyFormat(m_amount.GetSafeHwnd());
         Next();
         Label(L"Ngày vay:");
         Date(m_start, IDC_DB_START, S(140));
@@ -187,11 +193,12 @@ protected:
         m_dir.AddString(DirectionLabel(Direction::Owe));
         m_dir.AddString(DirectionLabel(Direction::Lent));
         m_dir.SetCurSel(m_debt.direction == Direction::Owe ? 0 : 1);
+        UpdateQuy();
         for (const auto& p : m_repo.Persons())
             m_person.AddString(p.c_str());
         m_person.SetWindowTextW(m_debt.person.c_str());
         if (m_debt.principal > 0)
-            m_amount.SetWindowTextW(std::to_wstring(m_debt.principal).c_str());
+            m_amount.SetWindowTextW(one::FormatMoney(m_debt.principal).c_str());
         SetDtp(m_start, m_debt.startDate.IsValid() ? m_debt.startDate : one::Date::Today());
         m_hasDue.SetCheck(m_debt.dueDate ? BST_CHECKED : BST_UNCHECKED);
         SetDtp(m_due, m_debt.dueDate ? *m_debt.dueDate : one::Date::Today().AddDays(30));
@@ -209,6 +216,31 @@ protected:
     }
 
     afx_msg void OnHasDue() { m_due.EnableWindow(m_hasDue.GetCheck() == BST_CHECKED); }
+
+    // Cho người khác vay: lấy tiền từ một quỹ (mặc định Dự phòng tháng). Mình đi vay: tiền vào quỹ "Chờ chia". Sửa khoản đã có: không đổi.
+    void UpdateQuy()
+    {
+        m_quyCombo.ResetContent();
+        const bool lent = m_dir.GetCurSel() == 1;
+        if (m_debt.id != 0) {
+            m_quyLabel->SetWindowTextW(L"Nguồn tiền:");
+            m_quyCombo.AddString(L"(không đổi khi sửa)");
+            m_quyCombo.SetCurSel(0);
+            m_quyCombo.EnableWindow(FALSE);
+        } else if (lent) {
+            m_quyLabel->SetWindowTextW(L"Lấy tiền từ quỹ:");
+            for (const auto& q : m_quy)
+                m_quyCombo.AddString((q.name + L"  (còn " + one::FormatMoney(q.Remaining()) + L")").c_str());
+            m_quyCombo.SetCurSel(DefaultQuyIndex(m_quy));
+            m_quyCombo.EnableWindow(!m_quy.empty());
+        } else {
+            m_quyLabel->SetWindowTextW(L"Tiền vay vào:");
+            m_quyCombo.AddString(L"Chờ chia (quỹ chưa chia)");
+            m_quyCombo.SetCurSel(0);
+            m_quyCombo.EnableWindow(FALSE);
+        }
+    }
+    afx_msg void OnDirChanged() { UpdateQuy(); }
 
     void OnOK() override
     {
@@ -252,6 +284,20 @@ protected:
             AfxMessageBox(L"Hạn trả không được trước ngày vay.", MB_ICONINFORMATION);
             return;
         }
+        if (m_debt.id == 0 && d.direction == Direction::Lent) {
+            const int qi = m_quyCombo.GetCurSel();
+            if (m_quy.empty() || qi < 0 || qi >= static_cast<int>(m_quy.size())) {
+                AfxMessageBox(L"Cho vay phải lấy tiền từ một quỹ.\nChưa có quỹ nào: vào Chia tiêu dùng, bấm \"Thêm khoản quỹ...\" và chia tiền (ví dụ quỹ Dự phòng tháng).", MB_ICONINFORMATION);
+                return;
+            }
+            const QuyOption& q = m_quy[static_cast<size_t>(qi)];
+            if (d.principal > q.Remaining()) {
+                AfxMessageBox((L"Quỹ \"" + q.name + L"\" tháng này chỉ còn " + one::FormatMoney(q.Remaining()) + L", không đủ " + one::FormatMoney(d.principal) +
+                               L".\nChọn quỹ khác hoặc chia thêm tiền vào quỹ này ở Chia tiêu dùng.").c_str(), MB_ICONINFORMATION);
+                return;
+            }
+            d.quyUid = q.uid;
+        }
         m_debt = d;
         CDialog::OnOK();
     }
@@ -260,6 +306,9 @@ protected:
 private:
     DebtRepository& m_repo;
     Debt            m_debt;
+    std::vector<QuyOption> m_quy;
+    CComboBox       m_quyCombo;
+    CStatic*        m_quyLabel = nullptr;
     CComboBox       m_dir, m_person;
     CEdit           m_amount, m_rate, m_note;
     CDateTimeCtrl   m_start, m_due;
@@ -268,6 +317,7 @@ private:
 
 BEGIN_MESSAGE_MAP(CDebtDlg, CDialog)
     ON_BN_CLICKED(IDC_DB_HAS_DUE, &CDebtDlg::OnHasDue)
+    ON_CBN_SELCHANGE(IDC_DB_DIR, &CDebtDlg::OnDirChanged)
 END_MESSAGE_MAP()
 
 // ---------------------------------------------------------------------------
@@ -275,9 +325,13 @@ END_MESSAGE_MAP()
 // ---------------------------------------------------------------------------
 class CPayDlg : public CFormDlg {
 public:
-    CPayDlg(CWnd* owner, const DebtRow& row) : CFormDlg(owner), m_row(row) { m_pay.debtId = row.debt.id; m_pay.date = one::Date::Today(); }
+    CPayDlg(CWnd* owner, const DebtRow& row, std::vector<QuyOption> quy, bool all) : CFormDlg(owner), m_row(row), m_quy(std::move(quy)), m_all(all) { m_pay.debtId = row.debt.id; m_pay.date = one::Date::Today(); }
     const Payment& Result() const { return m_pay; }
-    INT_PTR Run() { return RunTemplate(*this, m_row.debt.direction == Direction::Owe ? L"Ghi trả tiền" : L"Ghi thu tiền", m_owner); }
+    INT_PTR Run()
+    {
+        const bool owe = m_row.debt.direction == Direction::Owe;
+        return RunTemplate(*this, owe ? (m_all ? L"Trả toàn bộ nợ" : L"Trả một phần nợ") : (m_all ? L"Họ trả toàn bộ" : L"Họ trả một phần"), m_owner);
+    }
 
 protected:
     BOOL OnInitDialog() override
@@ -298,13 +352,32 @@ protected:
         Next();
         Label(L"Số tiền:");
         Edit(m_amount, IDC_DB_PAY_AMOUNT);
+        one::AttachMoneyFormat(m_amount.GetSafeHwnd());
         Next();
+        if (m_row.debt.direction == Direction::Owe) {
+            Label(L"Trả từ quỹ:");
+            Combo(m_quyCombo, IDC_DB_QUY);
+            Next();
+        } else {
+            auto s = std::make_unique<CStatic>();
+            s->Create(L"Tiền họ trả về thẳng quỹ \"Chờ chia\".", WS_CHILD | WS_VISIBLE | SS_LEFT | SS_NOPREFIX, CRect(m_lx, m_y, m_ex + m_ew, m_y + m_rowH), this);
+            s->SetFont(&m_font);
+            m_labels.push_back(std::move(s));
+            m_y += m_rowH + m_gap;
+        }
         Label(L"Ghi chú:");
         Edit(m_note, IDC_DB_PAY_NOTE);
         Next();
         EndForm();
+        if (m_row.debt.direction == Direction::Owe) {
+            for (const auto& q : m_quy)
+                m_quyCombo.AddString((q.name + L"  (còn " + one::FormatMoney(q.Remaining()) + L")").c_str());
+            m_quyCombo.SetCurSel(DefaultQuyIndex(m_quy));
+        }
+        if (m_all)
+            m_amount.SetReadOnly(TRUE);   // trả toàn bộ: số tiền cố định = số còn lại
         SetDtp(m_date, one::Date::Today());
-        m_amount.SetWindowTextW(std::to_wstring(m_row.remaining).c_str());
+        m_amount.SetWindowTextW(one::FormatMoney(m_row.remaining).c_str());
         m_amount.SetSel(0, -1);
         m_amount.SetFocus();
         return FALSE;
@@ -323,6 +396,20 @@ protected:
             m_amount.SetFocus();
             return;
         }
+        if (m_row.debt.direction == Direction::Owe) {
+            const int qi = m_quyCombo.GetCurSel();
+            if (m_quy.empty() || qi < 0 || qi >= static_cast<int>(m_quy.size())) {
+                AfxMessageBox(L"Trả nợ phải lấy tiền từ một quỹ.\nChưa có quỹ nào: vào Chia tiêu dùng, bấm \"Thêm khoản quỹ...\" và chia tiền (ví dụ quỹ Dự phòng tháng).", MB_ICONINFORMATION);
+                return;
+            }
+            const QuyOption& q = m_quy[static_cast<size_t>(qi)];
+            if (*amt > q.Remaining()) {
+                AfxMessageBox((L"Quỹ \"" + q.name + L"\" tháng này chỉ còn " + one::FormatMoney(q.Remaining()) + L", không đủ " + one::FormatMoney(*amt) +
+                               L".\nChọn quỹ khác, trả một phần nhỏ hơn hoặc chia thêm tiền vào quỹ này ở Chia tiêu dùng.").c_str(), MB_ICONINFORMATION);
+                return;
+            }
+            m_pay.quyUid = q.uid;
+        }
         m_pay.amount = *amt;
         m_pay.date = GetDtp(m_date);
         m_pay.note = GetText(m_note);
@@ -331,6 +418,9 @@ protected:
 
 private:
     DebtRow       m_row;
+    std::vector<QuyOption> m_quy;
+    bool          m_all = false;
+    CComboBox     m_quyCombo;
     Payment       m_pay;
     CDateTimeCtrl m_date;
     CEdit         m_amount, m_note;
@@ -364,6 +454,7 @@ BEGIN_MESSAGE_MAP(CDebtView, CWnd)
     ON_COMMAND(ID_DB_EDIT, &CDebtView::OnEdit)
     ON_COMMAND(ID_DB_DELETE, &CDebtView::OnDelete)
     ON_COMMAND(ID_DB_PAY, &CDebtView::OnPay)
+    ON_COMMAND(ID_DB_PAY_ALL, &CDebtView::OnPayAll)
     ON_COMMAND(ID_DB_DEL_PAYMENT, &CDebtView::OnDelPayment)
     ON_CBN_SELCHANGE(IDC_DB_F_DIR, &CDebtView::OnFilterChanged)
     ON_CBN_SELCHANGE(IDC_DB_F_STATUS, &CDebtView::OnFilterChanged)
@@ -416,7 +507,8 @@ BOOL CDebtView::CreateView(CWnd* parent, const one::ViewRequest&)
         c.SetFont(&m_font);
     };
     AddButton(ID_DB_ADD, L"+ Thêm khoản", BS_DEFPUSHBUTTON | WS_GROUP);
-    AddButton(ID_DB_PAY, L"Ghi trả / thu tiền...");
+    AddButton(ID_DB_PAY_ALL, L"Trả toàn bộ");
+    AddButton(ID_DB_PAY, L"Trả một phần...");
     AddButton(ID_DB_EDIT, L"Sửa...");
     AddButton(ID_DB_DELETE, L"Xóa");
     label(m_l1, L"Loại:", IDC_DB_LABEL1, &m_font);
@@ -518,7 +610,7 @@ void CDebtView::Layout()
     y += lineH + 10;
 
     int x = kPad;
-    for (UINT id : { ID_DB_ADD, ID_DB_PAY, ID_DB_EDIT, ID_DB_DELETE }) {
+    for (UINT id : { ID_DB_ADD, ID_DB_PAY_ALL, ID_DB_PAY, ID_DB_EDIT, ID_DB_DELETE }) {
         CString t;
         GetDlgItem(id)->GetWindowTextW(t);
         const int bw = txtW(t) + 28;
@@ -658,8 +750,21 @@ void CDebtView::OnListChanged(NMHDR* pNMHDR, LRESULT* pResult)
 {
     *pResult = 0;
     auto* nm = reinterpret_cast<NMLISTVIEW*>(pNMHDR);
-    if ((nm->uChanged & LVIF_STATE) && (nm->uNewState & LVIS_SELECTED) && !(nm->uOldState & LVIS_SELECTED))
+    if ((nm->uChanged & LVIF_STATE) && (nm->uNewState & LVIS_SELECTED) && !(nm->uOldState & LVIS_SELECTED)) {
         FillPayments();
+        UpdatePayButtons();
+    }
+}
+
+// Nút trả nợ đổi chữ theo khoản đang chọn: mình nợ người ta ("Trả...") hay họ nợ mình ("Họ trả...").
+void CDebtView::UpdatePayButtons()
+{
+    const int64_t id = SelectedId();
+    auto row = id ? m_repo.Get(id) : std::nullopt;
+    const bool lent = row && row->debt.direction == Direction::Lent;
+    GetDlgItem(ID_DB_PAY_ALL)->SetWindowTextW(lent ? L"Họ trả toàn bộ" : L"Trả toàn bộ");
+    GetDlgItem(ID_DB_PAY)->SetWindowTextW(lent ? L"Họ trả một phần..." : L"Trả một phần...");
+    Layout();
 }
 
 void CDebtView::OnListDblClk(NMHDR*, LRESULT* pResult)
@@ -704,7 +809,7 @@ void CDebtView::OnAdd()
 {
     Debt d;
     d.startDate = one::Date::Today();
-    CDebtDlg dlg(this, m_repo, d);
+    CDebtDlg dlg(this, m_repo, d, m_repo.Quy());
     if (dlg.Run() != IDOK)
         return;
     Debt nd = dlg.Result();
@@ -717,7 +822,7 @@ void CDebtView::OnEdit()
     auto row = id ? m_repo.Get(id) : std::nullopt;
     if (!row)
         return;
-    CDebtDlg dlg(this, m_repo, row->debt);
+    CDebtDlg dlg(this, m_repo, row->debt, m_repo.Quy());
     if (dlg.Run() != IDOK)
         return;
     Debt nd = dlg.Result();
@@ -737,7 +842,10 @@ void CDebtView::OnDelete()
     m_repo.Core().Ui().RunGuarded(L"xóa khoản nợ", [&] { m_repo.Delete(id); });
 }
 
-void CDebtView::OnPay()
+void CDebtView::OnPay() { PayDialog(false); }
+void CDebtView::OnPayAll() { PayDialog(true); }
+
+void CDebtView::PayDialog(bool all)
 {
     const int64_t id = SelectedId();
     auto row = id ? m_repo.Get(id) : std::nullopt;
@@ -747,7 +855,7 @@ void CDebtView::OnPay()
         AfxMessageBox(L"Khoản này đã trả hết.", MB_ICONINFORMATION);
         return;
     }
-    CPayDlg dlg(this, *row);
+    CPayDlg dlg(this, *row, m_repo.Quy(), all);
     if (dlg.Run() != IDOK)
         return;
     Payment p = dlg.Result();

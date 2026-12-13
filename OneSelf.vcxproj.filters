@@ -76,12 +76,6 @@
     <Filter Include="Modules\Journal\res">
       <UniqueIdentifier>{8b3dfd25-6415-50c8-ab6a-5d5e6f221d74}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Modules\Meals">
-      <UniqueIdentifier>{6d99aaec-af9f-5f10-992f-9c2d1c12a077}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Modules\Meals\res">
-      <UniqueIdentifier>{a8a7fec6-2bef-5f31-8052-f67347d474b4}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Modules\Notes">
       <UniqueIdentifier>{0476ce2f-801f-502f-b422-16305b4ccbd6}</UniqueIdentifier>
     </Filter>
@@ -100,6 +94,12 @@
     <Filter Include="Modules\DailyQuestion\res">
       <UniqueIdentifier>{df1e8ddc-972f-49c1-a198-96c5aa58964d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Modules\Savings">
+      <UniqueIdentifier>{a3afc382-aaca-430f-a989-22aff0e43281}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Modules\Savings\res">
+      <UniqueIdentifier>{bb5d59aa-0960-491e-9bdc-7b6f40503726}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Modules\Budget">
       <UniqueIdentifier>{54a72fbe-abef-41eb-b6e0-c7b5728172ed}</UniqueIdentifier>
     </Filter>
@@ -117,18 +117,6 @@
     </Filter>
     <Filter Include="Modules\Summary\res">
       <UniqueIdentifier>{65fcf7b9-e984-45b7-9bd4-32b9f45f469b}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Modules\Shopping">
-      <UniqueIdentifier>{5ee8e9fe-9f5a-4928-bdd6-885f24a2d6cd}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Modules\Shopping\res">
-      <UniqueIdentifier>{278a8dd9-1e0e-44ec-aaea-89f3ce93eae6}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Modules\Focus">
-      <UniqueIdentifier>{8990a44b-21df-420c-a2de-53f9b0128ef9}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Modules\Focus\res">
-      <UniqueIdentifier>{9305eb09-e4d8-46d6-9228-561ac89f4a05}</UniqueIdentifier>
     </Filter>
     <Filter Include="Modules\Planner">
       <UniqueIdentifier>{848283de-8a28-5487-8b9d-8956d7abe52d}</UniqueIdentifier>
@@ -417,6 +405,12 @@
     <ClInclude Include="Core\UI\HistoryDlg.h">
       <Filter>Core\UI</Filter>
     </ClInclude>
+    <ClInclude Include="Core\Services\PinLock.h">
+      <Filter>Core\Services</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\UI\PinDlg.h">
+      <Filter>Core\UI</Filter>
+    </ClInclude>
     <ClInclude Include="Core\UI\CornerBadge.h">
       <Filter>Core\UI</Filter>
     </ClInclude>
@@ -484,6 +478,12 @@
       <Filter>Core\UI</Filter>
     </ClCompile>
     <ClCompile Include="Core\UI\HistoryDlg.cpp">
+      <Filter>Core\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Services\PinLock.cpp">
+      <Filter>Core\Services</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\UI\PinDlg.cpp">
       <Filter>Core\UI</Filter>
     </ClCompile>
     <ClCompile Include="Core\UI\CornerBadge.cpp">
@@ -795,66 +795,6 @@
     <None Include="Modules\Letters\res\Letters.ico">
       <Filter>Modules\Letters\res</Filter>
     </None>
-    <ClInclude Include="Modules\Focus\FocusRes.h">
-      <Filter>Modules\Focus</Filter>
-    </ClInclude>
-    <ClInclude Include="Modules\Focus\FocusRepository.h">
-      <Filter>Modules\Focus</Filter>
-    </ClInclude>
-    <ClInclude Include="Modules\Focus\FocusTracker.h">
-      <Filter>Modules\Focus</Filter>
-    </ClInclude>
-    <ClInclude Include="Modules\Focus\FocusAlert.h">
-      <Filter>Modules\Focus</Filter>
-    </ClInclude>
-    <ClInclude Include="Modules\Focus\FocusView.h">
-      <Filter>Modules\Focus</Filter>
-    </ClInclude>
-    <ClCompile Include="Modules\Focus\FocusModule.cpp">
-      <Filter>Modules\Focus</Filter>
-    </ClCompile>
-    <ClCompile Include="Modules\Focus\FocusRepository.cpp">
-      <Filter>Modules\Focus</Filter>
-    </ClCompile>
-    <ClCompile Include="Modules\Focus\FocusTracker.cpp">
-      <Filter>Modules\Focus</Filter>
-    </ClCompile>
-    <ClCompile Include="Modules\Focus\FocusAlert.cpp">
-      <Filter>Modules\Focus</Filter>
-    </ClCompile>
-    <ClCompile Include="Modules\Focus\FocusView.cpp">
-      <Filter>Modules\Focus</Filter>
-    </ClCompile>
-    <ResourceCompile Include="Modules\Focus\Focus.rc">
-      <Filter>Modules\Focus</Filter>
-    </ResourceCompile>
-    <None Include="Modules\Focus\res\Focus.ico">
-      <Filter>Modules\Focus\res</Filter>
-    </None>
-    <ClInclude Include="Modules\Shopping\ShopRes.h">
-      <Filter>Modules\Shopping</Filter>
-    </ClInclude>
-    <ClInclude Include="Modules\Shopping\ShopRepository.h">
-      <Filter>Modules\Shopping</Filter>
-    </ClInclude>
-    <ClInclude Include="Modules\Shopping\ShopView.h">
-      <Filter>Modules\Shopping</Filter>
-    </ClInclude>
-    <ClCompile Include="Modules\Shopping\ShopModule.cpp">
-      <Filter>Modules\Shopping</Filter>
-    </ClCompile>
-    <ClCompile Include="Modules\Shopping\ShopRepository.cpp">
-      <Filter>Modules\Shopping</Filter>
-    </ClCompile>
-    <ClCompile Include="Modules\Shopping\ShopView.cpp">
-      <Filter>Modules\Shopping</Filter>
-    </ClCompile>
-    <ResourceCompile Include="Modules\Shopping\Shopping.rc">
-      <Filter>Modules\Shopping</Filter>
-    </ResourceCompile>
-    <None Include="Modules\Shopping\res\Shopping.ico">
-      <Filter>Modules\Shopping\res</Filter>
-    </None>
     <ClInclude Include="Modules\Summary\SummaryRes.h">
       <Filter>Modules\Summary</Filter>
     </ClInclude>
@@ -927,6 +867,30 @@
     <None Include="Modules\Budget\res\Budget.ico">
       <Filter>Modules\Budget\res</Filter>
     </None>
+    <ClInclude Include="Modules\Savings\SavRes.h">
+      <Filter>Modules\Savings</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Savings\SavingsRepository.h">
+      <Filter>Modules\Savings</Filter>
+    </ClInclude>
+    <ClInclude Include="Modules\Savings\SavingsView.h">
+      <Filter>Modules\Savings</Filter>
+    </ClInclude>
+    <ClCompile Include="Modules\Savings\SavingsRepository.cpp">
+      <Filter>Modules\Savings</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Savings\SavingsView.cpp">
+      <Filter>Modules\Savings</Filter>
+    </ClCompile>
+    <ClCompile Include="Modules\Savings\SavingsModule.cpp">
+      <Filter>Modules\Savings</Filter>
+    </ClCompile>
+    <ResourceCompile Include="Modules\Savings\Savings.rc">
+      <Filter>Modules\Savings</Filter>
+    </ResourceCompile>
+    <None Include="Modules\Savings\res\Savings.ico">
+      <Filter>Modules\Savings\res</Filter>
+    </None>
     <ClInclude Include="Modules\DailyQuestion\DailyQRes.h">
       <Filter>Modules\DailyQuestion</Filter>
     </ClInclude>
@@ -972,6 +936,24 @@
     <ClCompile Include="Core\Services\CloudSync.cpp">
       <Filter>Core\Services</Filter>
     </ClCompile>
+    <ClInclude Include="Core\Services\TelegramBot.h">
+      <Filter>Core\Services</Filter>
+    </ClInclude>
+    <ClCompile Include="Core\Services\TelegramBot.cpp">
+      <Filter>Core\Services</Filter>
+    </ClCompile>
+    <ClInclude Include="Core\UI\TelegramDlg.h">
+      <Filter>Core\UI</Filter>
+    </ClInclude>
+    <ClCompile Include="Core\UI\TelegramDlg.cpp">
+      <Filter>Core\UI</Filter>
+    </ClCompile>
+    <ClInclude Include="Modules\Finance\Service\TelegramIntake.h">
+      <Filter>Modules\Finance\Service</Filter>
+    </ClInclude>
+    <ClCompile Include="Modules\Finance\Service\TelegramIntake.cpp">
+      <Filter>Modules\Finance\Service</Filter>
+    </ClCompile>
     <ClInclude Include="Modules\Vault\VaultRes.h">
       <Filter>Modules\Vault</Filter>
     </ClInclude>
@@ -1001,30 +983,6 @@
     </ResourceCompile>
     <None Include="Modules\Vault\res\Vault.ico">
       <Filter>Modules\Vault\res</Filter>
-    </None>
-    <ClInclude Include="Modules\Meals\MealsRes.h">
-      <Filter>Modules\Meals</Filter>
-    </ClInclude>
-    <ClInclude Include="Modules\Meals\MealsService.h">
-      <Filter>Modules\Meals</Filter>
-    </ClInclude>
-    <ClInclude Include="Modules\Meals\MealsView.h">
-      <Filter>Modules\Meals</Filter>
-    </ClInclude>
-    <ClCompile Include="Modules\Meals\MealsModule.cpp">
-      <Filter>Modules\Meals</Filter>
-    </ClCompile>
-    <ClCompile Include="Modules\Meals\MealsService.cpp">
-      <Filter>Modules\Meals</Filter>
-    </ClCompile>
-    <ClCompile Include="Modules\Meals\MealsView.cpp">
-      <Filter>Modules\Meals</Filter>
-    </ClCompile>
-    <ResourceCompile Include="Modules\Meals\Meals.rc">
-      <Filter>Modules\Meals</Filter>
-    </ResourceCompile>
-    <None Include="Modules\Meals\res\Meals.ico">
-      <Filter>Modules\Meals\res</Filter>
     </None>
     <ClInclude Include="Modules\Calendar\CalendarRes.h">
       <Filter>Modules\Calendar</Filter>

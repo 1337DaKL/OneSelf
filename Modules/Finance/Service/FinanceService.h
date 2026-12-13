@@ -5,6 +5,7 @@
 #include "Modules/Finance/Service/DepositStore.h"
 #include <functional>
 #include <optional>
+#include <map>
 #include <vector>
 #include "Core/Sdk/ICoreServices.h"
 #include "Core/Sdk/Lookup.h"
@@ -37,11 +38,25 @@ public:
     std::wstring              FundName(int64_t id);
 
     // ---- Giao dịch
+    // Xóa SẠCH dữ liệu Thu-Chi (giao dịch, khoản chi tiêu, nguồn thu, quỹ, sổ, kế hoạch...) rồi tạo lại một ví chính trống để ghi tiếp.
+    void ClearAllData();
+    // Quỹ "Chờ chia": mọi khoản thu vào đây trước, rồi module Chia tiêu dùng chia sang các khoản quỹ. Tự tạo nếu chưa có.
+    int64_t PendingFundId();
+    // Tiền đang có chia theo quỹ (đọc bảng của Chia quỹ): Chờ chia, Ví chính (còn lại của các quỹ chi tiêu), Tiết kiệm.
+    struct MoneyPools {
+        int64_t cash = 0, wallet = 0, saving = 0, pending = 0;
+        bool    hasBudget = false;
+    };
+    MoneyPools Pools();
+    // Nguồn thu theo tên người dùng tự gõ khi ghi thu: có rồi thì dùng, chưa có thì tự tạo (không cần quản lý danh sách nguồn thu).
+    int64_t EnsureIncomeSource(const std::wstring& name);
+
     int64_t SaveTransaction(Transaction t);   // id == 0 -> thêm mới
     void    DeleteTransaction(int64_t id);
 
     // ---- Chia lương
-    SplitPlan PrepareSplit(int64_t sourceId, const Date& date);
+    // overrides: (id khoản ngân sách -> số tiền tháng này) thay cho định mức; nullptr = dùng định mức.
+    SplitPlan PrepareSplit(int64_t sourceId, const Date& date, const std::map<int64_t, int64_t>* overrides = nullptr);
     void      ExecuteSplit(const SplitPlan& plan);
 
     // ---- Danh mục

@@ -24,6 +24,7 @@
 #define IDC_DB_PAY_DATE                 16128
 #define IDC_DB_PAY_AMOUNT               16129
 #define IDC_DB_PAY_NOTE                 16130
+#define IDC_DB_QUY                      16131
 
 // ---- Lệnh
 #define ID_DB_ADD                       48001
@@ -31,3 +32,4 @@
 #define ID_DB_DELETE                    48003
 #define ID_DB_PAY                       48004
 #define ID_DB_DEL_PAYMENT               48005
+#define ID_DB_PAY_ALL                   48006

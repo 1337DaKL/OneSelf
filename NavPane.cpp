@@ -98,9 +98,8 @@ void CNavPane::Rebuild(one::CoreHost& core)
     static const std::vector<const wchar_t*> kTop = { L"summary" };
     static const std::vector<Group> kGroups = {
         { L"Kế hoạch & công việc", { L"checklist", L"planner", L"calendar" } },
-        { L"Tài chính & tiêu dùng", { L"finance", L"budget", L"debts", L"shopping" } },
-        { L"Học tập & tập trung", { L"study", L"focus" } },
-        { L"Sức khỏe & đời sống", { L"meals" } },
+        { L"Tài chính", { L"finance", L"budget", L"savings", L"debts" } },
+        { L"Học tập", { L"study" } },
         { L"Ghi chép & nội tâm", { L"journal", L"notes", L"letters", L"dailyq", L"vault" } },
     };
     auto inList = [](const std::vector<const wchar_t*>& v, const std::wstring& id) {
@@ -141,9 +140,10 @@ void CNavPane::Rebuild(one::CoreHost& core)
     };
     for (const auto& g : kGroups) {
         std::vector<one::ModuleEntry*> mods;
-        for (one::ModuleEntry* e : active)
-            if (!placed.count(e) && inList(g.ids, e->id))
-                mods.push_back(e);
+        for (const wchar_t* id : g.ids)   // thứ tự trong nhóm theo danh sách này: Thu-Chi, Chia tiêu dùng, Tiết kiệm, Công nợ...
+            for (one::ModuleEntry* e : active)
+                if (!placed.count(e) && e->id == id)
+                    mods.push_back(e);
         addGroup(g.title, mods);
     }
     std::vector<one::ModuleEntry*> rest;

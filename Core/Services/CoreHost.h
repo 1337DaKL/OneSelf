@@ -14,6 +14,7 @@
 #include "Core/Services/ReminderStore.h"
 #include "Core/Services/ReminderScheduler.h"
 #include "Core/Services/CloudSync.h"
+#include "Core/Services/TelegramBot.h"
 #include "Core/Services/EntityResolver.h"
 #include "Core/Services/IShell.h"
 #include "Core/Registry/ModuleRegistry.h"
@@ -57,6 +58,7 @@ public:
     ModuleRegistry&  Modules() { return registry_; }
     IShell*          Shell() const { return shell_; }
     CloudSync&       Cloud() { return *cloud_; }
+    TelegramBot&     Telegram() { return *telegram_; }
 
     // true nếu CSDL vừa được tạo mới ở lần chạy này (dùng để hỏi nạp dữ liệu mẫu).
     bool IsFirstRun() const { return firstRun_; }
@@ -86,6 +88,7 @@ private:
     ReminderStore  reminders_;
     ReminderScheduler scheduler_;
     std::unique_ptr<CloudSync> cloud_;
+    std::unique_ptr<TelegramBot> telegram_;
     Date           lastTickDay_;
     ModuleRegistry registry_;
     EntityResolver entities_;

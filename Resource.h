@@ -91,6 +91,9 @@
 #define ID_INDICATOR_MODULE             33050
 #define ID_INDICATOR_DB                 33051
 #define ID_TRAY_OPEN                    33060
+#define ID_APP_CHANGE_PIN               33063
+#define ID_APP_HIDE_BADGE               33064
+#define ID_TOOLS_TELEGRAM               33065
 
 // Next default values for new objects
 //

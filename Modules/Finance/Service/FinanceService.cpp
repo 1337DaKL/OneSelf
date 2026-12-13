@@ -99,6 +99,22 @@ std::wstring FinanceService::Describe(const Transaction& t)
     return s;
 }
 
+namespace {
+// Chỉ thu / chi của THÁNG HIỆN TẠI được thêm, sửa, xóa: tháng trước đã khóa, tháng sau chưa đến.
+void RequireOpenMonth(const Date& d, const wchar_t* what)
+{
+    const Date first = Date::Today().FirstOfMonth();
+    const Date last = first.LastOfMonth();
+    if (!d.IsValid())
+        return;
+    const std::wstring label = std::to_wstring(d.m) + L"/" + std::to_wstring(d.y);
+    if (d < first)
+        throw one::Error(L"Tháng " + label + L" đã khóa: không " + what + L" giao dịch của các tháng trước. Số liệu tháng trước được giữ nguyên.");
+    if (last < d)
+        throw one::Error(L"Tháng " + label + L" chưa đến: không " + what + L" giao dịch của các tháng sau. Chỉ ghi thu / chi của tháng hiện tại.");
+}
+} // namespace
+
 int64_t FinanceService::SaveTransaction(Transaction t)
 {
     // Chuẩn hóa theo loại để không lưu trường thừa.
@@ -111,6 +127,7 @@ int64_t FinanceService::SaveTransaction(Transaction t)
             t.toFund.reset();
     }
     Validate(t);
+    RequireOpenMonth(t.date, L"thêm hay sửa");
 
     one::Transaction tx(core_.Db());
     if (t.id == 0) {
@@ -124,6 +141,7 @@ int64_t FinanceService::SaveTransaction(Transaction t)
         auto old = repo_.GetTransaction(t.id);
         if (!old)
             throw one::Error(L"Giao dịch không còn tồn tại");
+        RequireOpenMonth(old->date, L"sửa");
         t.uid = old->uid;
         t.batch = old->batch;
         repo_.UpdateTransaction(t);
@@ -134,11 +152,96 @@ int64_t FinanceService::SaveTransaction(Transaction t)
     return t.id;
 }
 
+int64_t FinanceService::EnsureIncomeSource(const std::wstring& name)
+{
+    const wchar_t* ws = L" \t\r\n";
+    const size_t a = name.find_first_not_of(ws);
+    if (a == std::wstring::npos)
+        throw one::Error(L"Chưa nhập nguồn thu");
+    const std::wstring clean = name.substr(a, name.find_last_not_of(ws) - a + 1);
+    auto& db = core_.Db();
+    auto st = db.Prepare("SELECT id FROM fin_income_sources WHERE name = ?1 COLLATE NOCASE LIMIT 1");
+    st->Bind(1, clean);
+    if (st->Step()) {
+        const int64_t id = st->GetInt64(0);
+        auto up = db.Prepare("UPDATE fin_income_sources SET active = 1 WHERE id = ?1");   // nguồn từng ngừng dùng mà nay ghi lại thì bật lại
+        up->Bind(1, id);
+        up->Step();
+        return id;
+    }
+    const int64_t fund = PendingFundId();
+    const int64_t next = one::QueryInt(db, "SELECT COALESCE(MAX(sort_order), 0) + 1 FROM fin_income_sources");
+    auto ins = db.Prepare("INSERT INTO fin_income_sources(uid, name, kind, default_fund_id, active, sort_order) VALUES(?1, ?2, 'other', ?3, 1, ?4)");
+    ins->Bind(1, one::NewUid()).Bind(2, clean).Bind(3, fund).Bind(4, next);
+    ins->Step();
+    return db.LastInsertId();
+}
+
+FinanceService::MoneyPools FinanceService::Pools()
+{
+    MoneyPools p;
+    auto& db = core_.Db();
+    if (one::QueryInt(db, "SELECT COUNT(*) FROM sqlite_master WHERE name = 'fin_v_fund_balances'") > 0)
+        p.cash = one::QueryInt(db, "SELECT COALESCE(SUM(balance), 0) FROM fin_v_fund_balances");
+    if (one::QueryInt(db, "SELECT COUNT(*) FROM sqlite_master WHERE name IN ('bud_limits', 'bud_items')") >= 2) {
+        p.hasBudget = true;
+        const Date today = Date::Today();
+        wchar_t mk[16];
+        swprintf_s(mk, L"%04d-%02d", today.y, today.m);
+        auto one1 = [&](const char* sql) {
+            auto st = db.Prepare(sql);
+            st->Bind(1, std::wstring(mk));
+            return st->Step() ? st->GetInt64(0) : static_cast<int64_t>(0);
+        };
+        const int64_t alloc = one1("SELECT COALESCE(SUM(l.amount), 0) FROM bud_limits l JOIN bud_items i ON i.uid = l.item_uid WHERE l.month = ?1 AND i.kind = 'spend'");
+        const int64_t spent = one1("SELECT COALESCE(SUM(t.amount), 0) FROM fin_transactions t JOIN fin_budget_items fi ON fi.id = t.budget_item_id JOIN bud_items i ON i.uid = fi.uid "
+                                   "WHERE t.kind = 'expense' AND i.kind = 'spend' AND substr(t.txn_date, 1, 7) = ?1 "
+                                   "AND EXISTS (SELECT 1 FROM bud_limits l2 WHERE l2.item_uid = i.uid AND l2.month = ?1)");
+        p.wallet = alloc - spent;
+        p.saving = one::QueryInt(db, "SELECT COALESCE(SUM(l.amount), 0) FROM bud_limits l JOIN bud_items i ON i.uid = l.item_uid WHERE i.kind = 'saving'") -
+                   one::QueryInt(db, "SELECT COALESCE(SUM(t.amount), 0) FROM fin_transactions t JOIN fin_budget_items fi ON fi.id = t.budget_item_id "
+                                     "JOIN bud_items i ON i.uid = fi.uid WHERE t.kind = 'expense' AND i.kind = 'saving'");
+        if (one::QueryInt(db, "SELECT COUNT(*) FROM pragma_table_info('sav_deposits') WHERE name = 'funded'") > 0)
+            p.saving -= one::QueryInt(db, "SELECT COALESCE(SUM(principal), 0) FROM sav_deposits WHERE closed = 1 AND funded = 1");
+    }
+    p.pending = p.cash - p.wallet - p.saving;
+    return p;
+}
+
+int64_t FinanceService::PendingFundId()
+{
+    auto& db = core_.Db();
+    auto st = db.Prepare("SELECT id FROM fin_funds WHERE name = ?1 AND archived = 0 LIMIT 1");
+    st->Bind(1, std::wstring(L"Chờ chia"));
+    if (st->Step())
+        return st->GetInt64(0);
+    auto ins = db.Prepare("INSERT INTO fin_funds(uid, name, kind, opening_balance, opening_date, archived, sort_order) VALUES(?1, ?2, 'wallet', 0, ?3, 0, 0)");
+    ins->Bind(1, one::NewUid()).Bind(2, std::wstring(L"Chờ chia")).BindDate(3, Date::Today());
+    ins->Step();
+    return db.LastInsertId();
+}
+
+void FinanceService::ClearAllData()
+{
+    auto& db = core_.Db();
+    one::Transaction tx(db);
+    // Thứ tự: bảng con trước, bảng cha sau.
+    db.Exec("DELETE FROM fin_transactions; DELETE FROM fin_salary_splits; DELETE FROM fin_savings_plan_points; DELETE FROM fin_savings_plans; "
+            "DELETE FROM fin_planned_expenses; DELETE FROM fin_deposits; DELETE FROM fin_budget_allocations; DELETE FROM fin_budget_amounts; "
+            "DELETE FROM fin_budget_items; DELETE FROM fin_income_rates; DELETE FROM fin_income_sources; DELETE FROM fin_funds;");
+    PendingFundId();   // giữ lại quỹ "Chờ chia" trống: thu / chi cần có quỹ để ghi vào
+    core_.History().Record(L"catalog", L"finance", one::ChangeAction::Delete, L"Xóa toàn bộ dữ liệu Thu-Chi", L"", L"theo yêu cầu của người dùng");
+    Publish("finance.catalog.changed", { { "table", "all" } });
+    Publish("finance.data.cleared", one::Json::object());
+    tx.Commit();
+}
+
 void FinanceService::DeleteTransaction(int64_t id)
 {
     auto t = repo_.GetTransaction(id);
     if (!t)
         return;
+    RequireOpenMonth(t->date, L"xóa");
     one::Transaction tx(core_.Db());
     // Khoản chi dự kiến đã gắn giao dịch này -> quay lại trạng thái "Dự kiến".
     for (auto& p : repo_.ListPlanned()) {
@@ -158,7 +261,7 @@ void FinanceService::DeleteTransaction(int64_t id)
 // Chia lương
 // ===========================================================================
 
-SplitPlan FinanceService::PrepareSplit(int64_t sourceId, const Date& date)
+SplitPlan FinanceService::PrepareSplit(int64_t sourceId, const Date& date, const std::map<int64_t, int64_t>* overrides)
 {
     SplitPlan plan;
     plan.date = date;
@@ -183,7 +286,12 @@ SplitPlan FinanceService::PrepareSplit(int64_t sourceId, const Date& date)
     for (const auto& b : repo_.ListBudgetItems()) {
         if (!b.active)
             continue;
-        const int64_t amount = b.AmountAt(date);
+        int64_t amount = b.AmountAt(date);
+        if (overrides) {
+            auto f = overrides->find(b.id);
+            if (f != overrides->end())
+                amount = f->second;
+        }
         if (amount <= 0)
             continue;
         totalBudget += amount;

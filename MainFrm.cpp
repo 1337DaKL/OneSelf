@@ -5,6 +5,9 @@
 #include "Core/Services/CoreHost.h"
 #include "Core/UI/DashboardView.h"
 #include "Core/UI/CornerBadge.h"
+#include "Core/UI/PinDlg.h"
+#include "Core/UI/TelegramDlg.h"
+#include "Core/Services/PinLock.h"
 #include "Core/UI/SettingsSheet.h"
 #include "Core/UI/DataPortDlgs.h"
 #include "Core/Services/JsonPortService.h"
@@ -54,17 +57,57 @@ const UINT kIndicators[] = {
 };
 } // namespace
 
+BEGIN_MESSAGE_MAP(CHideButton, CButton)
+    ON_WM_MOUSEMOVE()
+    ON_WM_MOUSELEAVE()
+END_MESSAGE_MAP()
+
+void CHideButton::OnMouseMove(UINT, CPoint)
+{
+    if (!m_hot) {
+        m_hot = true;
+        TRACKMOUSEEVENT t{ sizeof(t), TME_LEAVE, m_hWnd, 0 };
+        ::TrackMouseEvent(&t);
+        Invalidate(FALSE);
+    }
+}
+
+void CHideButton::OnMouseLeave()
+{
+    m_hot = false;
+    Invalidate(FALSE);
+}
+
+void CHideButton::DrawItem(LPDRAWITEMSTRUCT dis)
+{
+    CDC* dc = CDC::FromHandle(dis->hDC);
+    CRect rc(dis->rcItem);
+    const bool pressed = (dis->itemState & ODS_SELECTED) != 0;
+    dc->FillSolidRect(rc, pressed ? RGB(214, 90, 40) : (m_hot ? RGB(255, 150, 90) : RGB(222, 224, 228)));
+    CBrush frame(RGB(120, 124, 132));
+    dc->FrameRect(rc, &frame);
+    const int bw = (std::min)(26, rc.Width() - 16), bh = 5;
+    CRect bar(rc.CenterPoint().x - bw / 2, rc.CenterPoint().y - bh / 2, rc.CenterPoint().x + bw / 2, rc.CenterPoint().y + bh / 2 + 1);
+    dc->FillSolidRect(bar, RGB(0, 0, 0));   // thanh ngang đen đậm
+}
+
 IMPLEMENT_DYNAMIC(CMainFrame, CMDIFrameWndEx)
 
 BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWndEx)
     ON_WM_CREATE()
     ON_WM_CLOSE()
+    ON_WM_SYSCOMMAND()
+    ON_COMMAND(ID_APP_CHANGE_PIN, &CMainFrame::OnChangePin)
+    ON_COMMAND(ID_APP_HIDE_BADGE, &CMainFrame::OnHideBadge)
+    ON_WM_SIZE()
     ON_WM_DESTROY()
     ON_MESSAGE(one::WM_ONE_POSTED_EVENT, &CMainFrame::OnPostedEvent)
     ON_COMMAND(ID_VIEW_DASHBOARD, &CMainFrame::OnViewDashboard)
     ON_COMMAND(ID_VIEW_NAVPANE, &CMainFrame::OnViewNavPane)
     ON_UPDATE_COMMAND_UI(ID_VIEW_NAVPANE, &CMainFrame::OnUpdateViewNavPane)
     ON_COMMAND(ID_TOOLS_SETTINGS, &CMainFrame::OnToolsSettings)
+    ON_COMMAND(ID_TOOLS_TELEGRAM, &CMainFrame::OnToolsTelegram)
+    ON_MESSAGE(one::TelegramBot::kMessage, &CMainFrame::OnTelegramMessage)
     ON_COMMAND(ID_HELP_OPEN_DATA_DIR, &CMainFrame::OnHelpOpenDataDir)
     ON_COMMAND(ID_HELP_OPEN_LOG_DIR, &CMainFrame::OnHelpOpenLogDir)
     ON_COMMAND(ID_WINDOW_CLOSE_TAB, &CMainFrame::OnWindowCloseTab)
@@ -118,7 +161,31 @@ BOOL CMainFrame::PreCreateWindow(CREATESTRUCT& cs)
     if (!CMDIFrameWndEx::PreCreateWindow(cs))
         return FALSE;
     cs.style |= FWS_ADDTOTITLE;
+    cs.style &= ~(WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX);   // bỏ hẳn nút - □ X của thanh tiêu đề; chỉ dùng nút ẩn tự vẽ
     return TRUE;
+}
+
+void CMainFrame::PlaceHideButton()
+{
+    if (!m_btnHide.GetSafeHwnd())
+        return;
+    CRect rc;
+    GetClientRect(rc);
+    int h = 26;
+    if (m_wndMenuBar.GetSafeHwnd()) {
+        CRect mb;
+        m_wndMenuBar.GetWindowRect(mb);
+        if (mb.Height() > 8)
+            h = mb.Height();
+    }
+    const int w = 52;
+    m_btnHide.SetWindowPos(&wndTop, rc.right - w, 0, w, h, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+}
+
+void CMainFrame::OnSize(UINT nType, int cx, int cy)
+{
+    CMDIFrameWndEx::OnSize(nType, cx, cy);
+    PlaceHideButton();
 }
 
 int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
@@ -175,6 +242,10 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
                                                   IMAGE_ICON, 16, 16, 0));
     ::SetPropW(m_hWnd, kInstanceProp, reinterpret_cast<HANDLE>(InstanceKey(m_core.Paths().dataDir)));
     AddTrayIcon();
+    DisableCloseButton();
+
+    m_btnHide.Create(L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, CRect(0, 0, 40, 24), this, ID_APP_HIDE_BADGE);
+    PlaceHideButton();
     return 0;
 }
 
@@ -427,12 +498,13 @@ void CMainFrame::OnClose()
     // Đóng cửa sổ = thu xuống khay (nếu bật); thoát thật qua Tệp > Thoát hoặc menu khay.
     bool toTray = false;
     try {
-        toTray = !m_exiting && m_trayAdded && m_core.CoreSettings().GetBool("general.closeToTray", true);
+        toTray = !m_exiting;   // đóng cửa sổ = thu xuống biểu tượng ở góc; thoát thật qua Tệp > Thoát
     } catch (...) {
     }
     if (toTray) {
         SaveSession();
         ShowWindow(SW_HIDE);
+        ShowCornerBadge();
         bool hinted = true;
         try {
             hinted = m_core.CoreSettings().GetBool("state.trayHintShown", false);
@@ -495,6 +567,18 @@ void CMainFrame::OnToolsSettings()
 {
     CSettingsSheet sheet(m_core, this);
     sheet.DoModal();
+}
+
+void CMainFrame::OnToolsTelegram()
+{
+    CTelegramDlg dlg(this, m_core);
+    dlg.Run();
+}
+
+LRESULT CMainFrame::OnTelegramMessage(WPARAM, LPARAM)
+{
+    m_core.Ui().RunGuarded(L"xử lý tin nhắn Telegram", [&] { m_core.Telegram().Drain(); });
+    return 0;
 }
 
 void CMainFrame::OnHelpOpenDataDir()
@@ -561,8 +645,14 @@ LRESULT CMainFrame::OnTaskbarCreated(WPARAM, LPARAM)
 
 void CMainFrame::ShowFromTray()
 {
+    // Mở lại từ biểu tượng / khay cần mã PIN (lần đầu: đặt PIN). Sai hoặc hủy thì cửa sổ vẫn ẩn, biểu tượng ở lại.
+    const bool hidden = !IsWindowVisible() || IsIconic();
+    if (hidden && !RequirePin())
+        return;
     m_badge.HideBadge();   // đã mở ứng dụng thì biểu tượng ở góc không còn cần
-    if (!IsWindowVisible() || IsIconic())
+    CCornerBadge::SetHiddenState(false);
+    DisableCloseButton();
+    if (hidden)
         ShowWindow(SW_SHOWMAXIMIZED);   // mở lại: phóng to toàn màn hình
     SetForegroundWindow();
 }
@@ -572,6 +662,8 @@ void CMainFrame::ShowFromTray()
 void CMainFrame::ShowCornerBadge()
 {
     m_badge.SetOpenHandler([this] { ShowFromTray(); });
+    m_badge.SetExitHandler([this] { ExitApp(); });
+    m_badge.SetChangePinHandler([this] { ChangePin(); });
     m_badge.ShowAtCorner();
 }
 
@@ -601,6 +693,7 @@ LRESULT CMainFrame::OnTrayIcon(WPARAM, LPARAM lParam)
         menu.CreatePopupMenu();
         menu.AppendMenuW(MF_STRING, ID_TRAY_OPEN, L"Mở OneSelf");
         menu.SetDefaultItem(ID_TRAY_OPEN);
+        menu.AppendMenuW(MF_STRING, ID_APP_CHANGE_PIN, L"Đổi mã PIN...");
         menu.AppendMenuW(MF_SEPARATOR);
         menu.AppendMenuW(MF_STRING, ID_APP_EXIT, L"Thoát OneSelf");
         CPoint pt;
@@ -643,6 +736,65 @@ BOOL CMainFrame::OnCommand(WPARAM wParam, LPARAM lParam)
         return TRUE;
     }
     return CMDIFrameWndEx::OnCommand(wParam, lParam);
+}
+
+// Nút "-" (thu nhỏ) và nút đóng đều thu cửa sổ xuống biểu tượng nhỏ ở góc màn hình; bấm biểu tượng thì mở lại toàn màn hình.
+void CMainFrame::OnSysCommand(UINT nID, LPARAM lParam)
+{
+    const UINT cmd = nID & 0xFFF0;
+    if (!m_exiting && (cmd == SC_MINIMIZE || cmd == SC_CLOSE)) {
+        HideToBadge();
+        return;
+    }
+    CMDIFrameWndEx::OnSysCommand(nID, lParam);
+}
+
+bool CMainFrame::RequirePin()
+{
+    return CPinDlg::Gate(m_core.CoreSettings());
+}
+
+void CMainFrame::ChangePin()
+{
+    static bool busy = false;
+    if (busy)
+        return;
+    busy = true;
+    try {
+        one::PinLock pin(m_core.CoreSettings());
+        bool proceed = true;
+        if (pin.HasPin()) {
+            CPinDlg oldDlg(nullptr, CPinDlg::Mode::Enter, [&](const std::wstring& p) { return pin.Verify(p); }, L"Nhập mã PIN hiện tại để đổi.");
+            proceed = oldDlg.Run() == IDOK;
+        }
+        if (proceed) {
+            CPinDlg dlg(nullptr, CPinDlg::Mode::Create, {}, L"Đặt mã PIN mới (chỉ gồm 4 đến 8 chữ số).");
+            if (dlg.Run() == IDOK) {
+                pin.SetPin(dlg.Pin());
+                AfxMessageBox(L"Đã đổi mã PIN.", MB_ICONINFORMATION);
+            }
+        }
+    } catch (const std::exception& ex) {
+        AfxMessageBox(one::WhatW(ex).c_str(), MB_ICONWARNING);
+    }
+    busy = false;
+}
+
+void CMainFrame::HideToBadge()
+{
+    try {
+        SaveSession();
+    } catch (...) {
+    }
+    ShowWindow(SW_HIDE);
+    ShowCornerBadge();
+    CCornerBadge::SetHiddenState(true);
+}
+
+void CMainFrame::DisableCloseButton()
+{
+    if (CMenu* sys = GetSystemMenu(FALSE))
+        sys->EnableMenuItem(SC_CLOSE, MF_BYCOMMAND | MF_GRAYED);
 }
 
 void CMainFrame::ExitApp()

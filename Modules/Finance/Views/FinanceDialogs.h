@@ -40,38 +40,6 @@ private:
     CComboBox                         m_from, m_to, m_budget, m_source;
 };
 
-class CSplitDlg : public CDialogEx {
-public:
-    CSplitDlg(FinanceService& svc, CWnd* parent);
-    enum { IDD = IDD_FIN_SPLIT };
-protected:
-    BOOL OnInitDialog() override;
-    void OnOK() override;
-    afx_msg void OnChange();
-    afx_msg void OnDateChange(NMHDR* pNMHDR, LRESULT* pResult);
-    afx_msg void OnLineSelect(NMHDR* pNMHDR, LRESULT* pResult);
-    afx_msg void OnApplyLine();
-    afx_msg void OnAddLine();
-    afx_msg void OnDelLine();
-    afx_msg void OnReset();
-    afx_msg void OnLast();
-    afx_msg void OnIncomeChange();
-    DECLARE_MESSAGE_MAP()
-private:
-    void Refresh();          // lập lại kế hoạch theo ngân sách
-    void Recalc();           // tính lại tổng sau khi sửa
-    void FillLines(int select);
-    std::optional<int64_t> DestFund() const;   // nullopt = ở lại ví
-    void SelectDest(std::optional<int64_t> fund);
-    FinanceService&           m_svc;
-    std::vector<IncomeSource> m_sources;
-    std::vector<Fund>         m_funds;
-    CComboBox                 m_source, m_dest;
-    CListCtrl                 m_list;
-    std::optional<SplitPlan>  m_plan;
-    bool                      m_filling = false;
-};
-
 class CDepositDlg : public CDialogEx {
 public:
     CDepositDlg(FinanceService& svc, Deposit& d, CWnd* parent);

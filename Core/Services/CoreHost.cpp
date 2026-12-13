@@ -184,6 +184,7 @@ CoreHost::CoreHost()
       reminders_(db_),
       scheduler_(*this),
       cloud_(std::make_unique<CloudSync>(*this)),
+      telegram_(std::make_unique<TelegramBot>(*this)),
       entities_(registry_),
       ui_(std::make_unique<UiServicesImpl>(*this)),
       notifier_(std::make_unique<NotifierImpl>(*this))
@@ -239,6 +240,9 @@ void CoreHost::AttachShell(IShell* shell)
 void CoreHost::NotifyStarted()
 {
     bus_.Publish({ "core.app.started", kCoreModuleId, Json::object() });
+    std::wstring tgError;
+    if (!TryRun([&] { telegram_->Start(); }, tgError))
+        log_.Error(L"Bot Telegram: " + tgError);
 }
 
 void CoreHost::Shutdown()
@@ -246,6 +250,8 @@ void CoreHost::Shutdown()
     if (shutDown_)
         return;
     shutDown_ = true;
+    if (telegram_)
+        telegram_->Stop();   // dừng luồng nền trước khi cửa sổ chính và CSDL đóng
     shell_ = nullptr;
 
     auto all = registry_.All();
@@ -411,6 +417,8 @@ void CoreHost::Tick()
         log_.Error(L"Tự sao lưu thất bại: " + error);
     if (!TryRun([&] { cloud_->Tick(now); }, error))
         log_.Error(L"Đồng bộ đám mây: " + error);
+    if (!TryRun([&] { telegram_->Tick(now); }, error))
+        log_.Error(L"Bot Telegram: " + error);
 }
 
 void CoreHost::AutoBackupIfDue(const Date& today)

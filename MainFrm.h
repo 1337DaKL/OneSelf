@@ -15,6 +15,18 @@
 namespace one { class CoreHost; }
 class CModuleChildFrame;
 
+// Nút ẩn tự vẽ (thanh gạch ngang to, đậm, màu đen trên nền xám nhạt; rê chuột thì nền cam).
+class CHideButton : public CButton {
+public:
+    void DrawItem(LPDRAWITEMSTRUCT dis) override;
+protected:
+    afx_msg void OnMouseMove(UINT, CPoint);
+    afx_msg void OnMouseLeave();
+    DECLARE_MESSAGE_MAP()
+private:
+    bool m_hot = false;
+};
+
 class CMainFrame : public CMDIFrameWndEx, public one::IShell {
     DECLARE_DYNAMIC(CMainFrame)
 public:
@@ -41,6 +53,10 @@ public:
 
     // Khay hệ thống / chạy ngầm
     void ShowFromTray();
+    bool RequirePin();          // đặt PIN lần đầu hoặc hỏi PIN; false nếu người dùng hủy / nhập sai quá nhiều
+    void ChangePin();           // hỏi PIN cũ rồi đặt PIN mới
+    void HideToBadge();         // thu cửa sổ xuống biểu tượng nhỏ ở góc màn hình (nút - hoặc đóng); bấm biểu tượng để mở lại
+    void DisableCloseButton();  // làm xám nút X: thoát thật chỉ qua Tệp > Thoát hoặc menu biểu tượng
     void ShowCornerBadge();   // khởi động cùng Windows (/tray): chỉ một biểu tượng ở góc màn hình, bấm vào mới mở ứng dụng
     void ExitApp();
 
@@ -50,12 +66,19 @@ protected:
 
     afx_msg int  OnCreate(LPCREATESTRUCT lpCreateStruct);
     afx_msg void OnClose();
+    afx_msg void OnSysCommand(UINT nID, LPARAM lParam);
+    afx_msg void OnChangePin() { ChangePin(); }
+    afx_msg void OnHideBadge() { HideToBadge(); }
+    afx_msg void OnSize(UINT nType, int cx, int cy);
+    void PlaceHideButton();   // nút "–" tự vẽ ở góc phải trên (thay các nút của thanh tiêu đề đã bỏ)
     afx_msg void OnDestroy();
     afx_msg LRESULT OnPostedEvent(WPARAM, LPARAM);
     afx_msg void OnViewDashboard();
     afx_msg void OnViewNavPane();
     afx_msg void OnUpdateViewNavPane(CCmdUI* pCmdUI);
     afx_msg void OnToolsSettings();
+    afx_msg void OnToolsTelegram();
+    afx_msg LRESULT OnTelegramMessage(WPARAM, LPARAM);
     afx_msg void OnHelpOpenDataDir();
     afx_msg void OnHelpOpenLogDir();
     afx_msg void OnWindowCloseTab();
@@ -101,5 +124,6 @@ private:
     bool                            m_trayAdded = false;
     bool                            m_exiting = false;
     CCornerBadge                    m_badge;
+    CHideButton  m_btnHide;
     std::optional<one::OpenTarget>  m_balloonTarget;
 };

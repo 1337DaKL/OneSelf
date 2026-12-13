@@ -1,0 +1,10 @@
+#pragma code_page(65001)
+// Resource cua module Tiet kiem (file UTF-8). Dai ID: 18000-18999 (resource), 50000-50999 (lenh).
+
+#include "SavRes.h"
+#include "afxres.h"
+
+LANGUAGE 9, 1
+
+// Icon module nhung dang RCDATA (xem Core/Sdk/ResourceIcon.h).
+IDI_SAVINGS            RCDATA       "res\Savings.ico"

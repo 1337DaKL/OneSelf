@@ -47,7 +47,13 @@ std::wstring MonthLabel(int y, int m)
     return b;
 }
 
-const wchar_t* kPageNames[] = { L"Tổng quan", L"Giao dịch", L"Ngân sách", L"Chi lớn dự kiến", L"Tích lũy", L"Sổ tiết kiệm", L"Thống kê" };
+// Tài chính chỉ còn ghi thu / chi: các trang dưới đây bị ẩn (dữ liệu vẫn giữ nguyên trong DB, sẽ thuộc module Tiết kiệm sau này).
+bool PageHiddenIndex(int i)
+{
+    return i == 2 || i == 3 || i == 4 || i == 5;   // PageBudget (khoản chi tiêu nay thuộc Chia tiêu dùng), PagePlanned, PageSavings, PageDeposits
+}
+
+const wchar_t* kPageNames[] = { L"Tổng quan", L"Giao dịch", L"Các khoản ngân sách", L"Chi lớn dự kiến", L"Tích lũy", L"Sổ tiết kiệm", L"Thống kê" };
 
 } // namespace
 
@@ -102,26 +108,42 @@ int COverviewPanel::Render(CDC& dc, int width, bool measure)
     };
     const int lineH = text(Font(), kText, L"Ág", 0, -1000);
 
-    // ---- Tổng tài sản + thẻ quỹ
-    y += text(Head(), kText, L"Các quỹ  ·  tổng " + FormatMoney(m_data.netWorth), left, y) + 8;
+    // ---- Tiền đang có: "Chờ chia" + "Ví chính" (tổng các quỹ) + từng quỹ do Chia tiêu dùng chia
+    y += text(Head(), kText, L"Tiền đang có  ·  tổng " + FormatMoney(m_data.netWorth), left, y) + 8;
+    struct Card {
+        std::wstring name, value, sub;
+        COLORREF     accent, valueColor, barColor;
+        double       ratio;
+    };
+    const COLORREF kOrange = RGB(240, 150, 0);
+    std::vector<Card> cards;
+    cards.push_back({ L"Chờ chia", FormatMoney(m_data.pending), L"mọi khoản thu vào đây trước", RGB(128, 134, 139), m_data.pending < 0 ? kRed : kText, kTrack, -1 });
+    cards.push_back({ L"Ví chính", FormatMoney(m_data.mainWallet), L"tổng các quỹ chi tiêu bên dưới", RGB(26, 115, 232), m_data.mainWallet < 0 ? kRed : kText, kTrack, -1 });
+    cards.push_back({ L"Tiết kiệm", FormatMoney(m_data.savingTotal), L"nằm trong module Tiết kiệm", RGB(15, 118, 110), kText, kTrack, -1 });
+    for (const auto& q : m_data.quy) {
+        const int64_t left_ = q.allocated - q.spent;
+        const double ratio = q.allocated > 0 ? static_cast<double>(q.spent) / static_cast<double>(q.allocated) : 0;
+        COLORREF bar_ = kGreen;
+        if (ratio >= 1.0)
+            bar_ = kRed;
+        else if (ratio * 100.0 >= q.alertPct)
+            bar_ = kOrange;
+        cards.push_back({ q.name, FormatMoney(left_), L"chi " + FormatMoneyShort(q.spent) + L" / được chia " + FormatMoneyShort(q.allocated), bar_, left_ < 0 ? kRed : kText, bar_, ratio });
+    }
     const int cardW = 210, cardH = lineH * 4 + 18, gap = 10;
     const int perRow = (std::max)(1, (width - 2 * left + gap) / (cardW + gap));
     int col = 0;
-    for (const auto& f : m_data.funds) {
+    for (const auto& c : cards) {
         const int x = left + col * (cardW + gap);
         if (!measure) {
             dc.FillSolidRect(x, y, cardW, cardH, kCard);
-            dc.FillSolidRect(x, y, 4, cardH, one::RgbIntToColorRef(f.color));
+            dc.FillSolidRect(x, y, 4, cardH, c.accent);
         }
-        text(Bold(), kMuted, f.name + (f.kind == FundKind::Wallet ? L" (ví)" : L""), x + 12, y + 6, cardW - 18);
-        text(Big(), f.balance < 0 ? kRed : kText, FormatMoney(f.balance), x + 12, y + 6 + lineH + 2, cardW - 18);
-        if (f.target && *f.target > 0) {
-            const double ratio = static_cast<double>(f.balance) / static_cast<double>(*f.target);
-            bar(x + 12, y + cardH - lineH - 14, cardW - 24, ratio, one::RgbIntToColorRef(f.color));
-            wchar_t b[96];
-            swprintf_s(b, L"%.0f%% mục tiêu %s", ratio * 100, FormatMoneyShort(*f.target).c_str());
-            text(Font(), kMuted, b, x + 12, y + cardH - lineH - 6, cardW - 24);
-        }
+        text(Bold(), kMuted, c.name, x + 12, y + 6, cardW - 18);
+        text(Big(), c.valueColor, c.value, x + 12, y + 6 + lineH + 2, cardW - 18);
+        if (c.ratio >= 0)
+            bar(x + 12, y + cardH - lineH - 14, cardW - 24, c.ratio, c.barColor);
+        text(Font(), kMuted, c.sub, x + 12, y + cardH - lineH - 6, cardW - 24);
         if (++col == perRow) {
             col = 0;
             y += cardH + gap;
@@ -129,71 +151,13 @@ int COverviewPanel::Render(CDC& dc, int width, bool measure)
     }
     if (col)
         y += cardH + gap;
-    if (m_data.funds.empty())
-        y += text(Font(), kMuted, L"Chưa có quỹ nào. Bấm \"Quỹ...\" để thêm, hoặc nạp dữ liệu mẫu (Tệp → Nạp dữ liệu mẫu).",
-                  left, y) + 8;
+    if (m_data.quy.empty())
+        y += text(Font(), kMuted, L"Chưa chia tiền vào quỹ nào. Vào module Chia tiêu dùng, bấm \"Thêm khoản quỹ...\" rồi chia.", left, y) + 8;
     y += 10;
 
     // ---- Tháng này
     y += text(Head(), kText, L"Tháng " + MonthLabel(m_data.year, m_data.month), left, y) + 6;
-    y += text(Font(), kText,
-              L"Thu " + FormatMoney(m_data.summary.income) + L"   ·   Chi " + FormatMoney(m_data.summary.expense) +
-                  L"   ·   " + m_data.splitInfo,
-              left, y) + 10;
-
-    // ---- Ngân sách chi tiêu
-    if (!m_data.budgets.empty()) {
-        y += text(Bold(), kMuted, L"Ngân sách chi tiêu tháng này", left, y) + 6;
-        const int nameW = 150, barW = (std::max)(120, (std::min)(320, width - left - nameW - 220));
-        for (const auto& b : m_data.budgets) {
-            text(Font(), kText, b.name, left, y, nameW - 8);
-            const double ratio = b.budget > 0 ? static_cast<double>(b.spent) / static_cast<double>(b.budget) : 0;
-            bar(left + nameW, y + lineH / 2 - 3, barW, ratio,
-                ratio > 1.0 ? kRed : one::RgbIntToColorRef(b.color));
-            const std::wstring s = FormatMoneyShort(b.spent) + L" / " + FormatMoneyShort(b.budget) +
-                                   (b.spent > b.budget ? L"  (vượt " + FormatMoneyShort(b.spent - b.budget) + L")"
-                                                       : L"  (còn " + FormatMoneyShort(b.budget - b.spent) + L")");
-            text(Font(), b.spent > b.budget ? kRed : kMuted, s, left + nameW + barW + 10, y);
-            y += lineH + 6;
-        }
-        y += 8;
-    }
-
-    // ---- Chi lớn sắp tới
-    y += text(Bold(), kMuted, L"Chi lớn dự kiến", left, y) + 6;
-    if (m_data.planned.empty())
-        y += text(Font(), kMuted, L"Không có khoản nào đang chờ.", left, y) + 6;
-    for (const auto& p : m_data.planned) {
-        std::wstring s = p.title + L"  ·  " + (p.due.empty() ? L"chưa đặt hạn" : L"hạn " + p.due) + L"  ·  " +
-                         (p.amount ? FormatMoney(p.amount) : L"chưa ước tính");
-        COLORREF c = p.overdue ? kRed : kText;
-        text(Font(), c, s, left, y, width - left - 12);
-        y += lineH + 2;
-        if (p.hasFund) {
-            std::wstring f = L"    Quỹ " + p.fund + L": " + FormatMoney(p.fundBalance);
-            COLORREF fc = kMuted;
-            if (p.amount > 0) {
-                const bool enough = p.fundBalance >= p.amount;
-                f += enough ? L"  ✓ đủ" : L"  ⚠ thiếu " + FormatMoney(p.amount - p.fundBalance);
-                fc = enough ? kGreen : kRed;
-            } else if (p.fundBalance < 0) {
-                fc = kRed;   // chưa ước tính nhưng quỹ đang âm
-            }
-            text(Font(), fc, f, left, y);
-            y += lineH + 6;
-        }
-    }
-    y += 10;
-
-    // ---- Tích lũy
-    if (m_data.hasSavings) {
-        y += text(Bold(), kMuted, L"Tích lũy — " + m_data.savingsName, left, y) + 6;
-        const int64_t diff = m_data.savingsActual - m_data.savingsPlanned;
-        y += text(Font(), diff < 0 ? kRed : kGreen,
-                  L"Hôm nay: thực tế " + FormatMoney(m_data.savingsActual) + L", kế hoạch " +
-                      FormatMoney(m_data.savingsPlanned) + L" (" + (diff >= 0 ? L"+" : L"") + FormatMoney(diff) + L")",
-                  left, y) + 6;
-    }
+    y += text(Font(), kText, L"Thu " + FormatMoney(m_data.summary.income) + L"   ·   Chi " + FormatMoney(m_data.summary.expense), left, y) + 10;
     return y + m_scroll + 16;
 }
 
@@ -267,12 +231,14 @@ BEGIN_MESSAGE_MAP(CFinanceView, CWnd)
     ON_WM_PAINT()
     ON_WM_ERASEBKGND()
     ON_WM_CTLCOLOR()
+    ON_WM_DRAWITEM()
     ON_CONTROL_RANGE(BN_CLICKED, IDC_FV_PAGE_FIRST, IDC_FV_PAGE_FIRST + 6, &CFinanceView::OnPage)
     ON_COMMAND_RANGE(ID_FIN_DEPOSIT_ADD, ID_FIN_DEPOSIT_CLOSE, &CFinanceView::OnDepositCmd)
     ON_CBN_SELCHANGE(IDC_FV_STATS_PERIOD, &CFinanceView::OnStatsPeriod)
     ON_CBN_SELCHANGE(IDC_FV_STATS_MODE, &CFinanceView::OnStatsPeriod)
     ON_NOTIFY(LVN_ITEMCHANGED, IDC_FV_STATS_LIST, &CFinanceView::OnStatsSelect)
     ON_COMMAND_RANGE(ID_FIN_INCOME, ID_FIN_HISTORY, &CFinanceView::OnCommandRange)
+    ON_COMMAND(ID_FIN_CLEAR, &CFinanceView::OnClearAll)
     ON_CBN_SELCHANGE(IDC_FV_F_MONTH, &CFinanceView::OnFilterChange)
     ON_CBN_SELCHANGE(IDC_FV_F_FUND, &CFinanceView::OnFilterChange)
     ON_CBN_SELCHANGE(IDC_FV_SAVINGS_PLAN, &CFinanceView::OnFilterChange)
@@ -325,10 +291,8 @@ BOOL CFinanceView::CreateView(CWnd* parent, const one::ViewRequest& request)
 
     for (int i = 0; i < PageCount; ++i)
         AddButton(IDC_FV_PAGE_FIRST + i, kPageNames[i], BS_AUTORADIOBUTTON | BS_PUSHLIKE | (i == 0 ? WS_GROUP : 0));
-    AddButton(ID_FIN_SPLIT, L"Chia lương tháng này...", BS_PUSHBUTTON | WS_GROUP);
-    AddButton(ID_FIN_INCOME, L"+ Thu");
-    AddButton(ID_FIN_EXPENSE, L"+ Chi");
-    AddButton(ID_FIN_TRANSFER, L"Chuyển quỹ");
+    AddButton(ID_FIN_INCOME, L"+ Thu", BS_OWNERDRAW | WS_GROUP);   // vẽ tay: Thu màu xanh
+    AddButton(ID_FIN_EXPENSE, L"+ Chi", BS_OWNERDRAW);          // Chi màu đỏ
     AddButton(ID_FIN_TXN_EDIT, L"Sửa...");
     AddButton(ID_FIN_TXN_DELETE, L"Xóa");
     AddButton(ID_FIN_BUDGET_ADD, L"+ Thêm khoản");
@@ -348,13 +312,11 @@ BOOL CFinanceView::CreateView(CWnd* parent, const one::ViewRequest& request)
     AddButton(ID_FIN_DEPOSIT_EDIT, L"Sửa...");
     AddButton(ID_FIN_DEPOSIT_DELETE, L"Xóa");
     AddButton(ID_FIN_DEPOSIT_CLOSE, L"Tất toán...");
-    AddButton(ID_FIN_FUNDS, L"Quỹ...");
-    AddButton(ID_FIN_SOURCES, L"Nguồn thu && lương...");
     AddButton(ID_FIN_HISTORY, L"Lịch sử");
 
     m_overview.Create(this, IDC_FV_OVERVIEW);
-    MakeList(m_txn, IDC_FV_TXN_LIST, { { L"Ngày", 85 }, { L"Loại", 80 }, { L"Số tiền", -110 }, { L"Từ quỹ", 110 },
-                                       { L"Vào quỹ", 110 }, { L"Ngân sách / nguồn", 130 }, { L"Mô tả", 280 } });
+    MakeList(m_txn, IDC_FV_TXN_LIST, { { L"Ngày", 85 }, { L"Loại", 80 }, { L"Số tiền", -110 }, { L"Quỹ / nguồn thu", 170 },
+                                       { L"Mô tả", 330 } });
     MakeList(m_budget, IDC_FV_BUDGET_LIST, { { L"Khoản", 150 }, { L"Mỗi tháng", -110 }, { L"Chuyển vào", 200 },
                                              { L"Đã chi tháng này", -120 }, { L"Còn lại", -110 }, { L"Trạng thái", 90 } });
     MakeList(m_planned, IDC_FV_PLANNED_LIST, { { L"Khoản chi", 170 }, { L"Dự kiến", -100 }, { L"Tối đa", -100 },
@@ -416,9 +378,9 @@ BOOL CFinanceView::CreateView(CWnd* parent, const one::ViewRequest& request)
 std::vector<UINT> CFinanceView::PageButtons(Page p) const
 {
     switch (p) {
-    case PageOverview: return { ID_FIN_SPLIT, ID_FIN_INCOME, ID_FIN_EXPENSE, ID_FIN_TRANSFER, ID_FIN_FUNDS, ID_FIN_SOURCES, ID_FIN_HISTORY };
-    case PageTxn: return { ID_FIN_INCOME, ID_FIN_EXPENSE, ID_FIN_TRANSFER, ID_FIN_TXN_EDIT, ID_FIN_TXN_DELETE, ID_FIN_SPLIT, ID_FIN_HISTORY };
-    case PageBudget: return { ID_FIN_BUDGET_ADD, ID_FIN_BUDGET_EDIT, ID_FIN_BUDGET_DELETE, ID_FIN_BUDGET_UP, ID_FIN_BUDGET_DOWN, ID_FIN_FUNDS, ID_FIN_SOURCES };
+    case PageOverview: return { ID_FIN_INCOME, ID_FIN_EXPENSE, ID_FIN_HISTORY };
+    case PageTxn: return { ID_FIN_INCOME, ID_FIN_EXPENSE, ID_FIN_TXN_EDIT, ID_FIN_TXN_DELETE, ID_FIN_HISTORY };
+    case PageBudget: return { ID_FIN_BUDGET_ADD, ID_FIN_BUDGET_EDIT, ID_FIN_BUDGET_DELETE, ID_FIN_BUDGET_UP, ID_FIN_BUDGET_DOWN };
     case PagePlanned: return { ID_FIN_PLANNED_ADD, ID_FIN_PLANNED_EDIT, ID_FIN_PLANNED_DELETE, ID_FIN_PLANNED_PAY, ID_FIN_PLANNED_OPENLINK };
     case PageSavings: return { ID_FIN_SAVINGS_ADD, ID_FIN_SAVINGS_EDIT, ID_FIN_SAVINGS_DELETE };
     case PageDeposits: return { ID_FIN_DEPOSIT_ADD, ID_FIN_DEPOSIT_EDIT, ID_FIN_DEPOSIT_DELETE, ID_FIN_DEPOSIT_CLOSE, ID_FIN_FUNDS };
@@ -428,6 +390,8 @@ std::vector<UINT> CFinanceView::PageButtons(Page p) const
 
 void CFinanceView::SetPage(Page p)
 {
+    if (PageHiddenIndex(static_cast<int>(p)))
+        p = PageOverview;
     m_page = p;
     for (int i = 0; i < PageCount; ++i)
         static_cast<CButton*>(GetDlgItem(IDC_FV_PAGE_FIRST + i))->SetCheck(i == p ? BST_CHECKED : BST_UNCHECKED);
@@ -435,7 +399,7 @@ void CFinanceView::SetPage(Page p)
     for (auto& b : m_buttons) {
         const UINT id = static_cast<UINT>(b->GetDlgCtrlID());
         if (id >= IDC_FV_PAGE_FIRST && id < IDC_FV_PAGE_FIRST + PageCount) {
-            b->ShowWindow(SW_SHOW);
+            b->ShowWindow(PageHiddenIndex(static_cast<int>(id - IDC_FV_PAGE_FIRST)) ? SW_HIDE : SW_SHOW);
             continue;
         }
         b->ShowWindow(std::find(visible.begin(), visible.end(), id) != visible.end() ? SW_SHOW : SW_HIDE);
@@ -448,7 +412,7 @@ void CFinanceView::SetPage(Page p)
     if (m_savingsChart)
         m_savingsChart->GetWnd()->ShowWindow(p == PageSavings ? SW_SHOW : SW_HIDE);
     m_fMonth.ShowWindow(p == PageTxn ? SW_SHOW : SW_HIDE);
-    m_fFund.ShowWindow(p == PageTxn ? SW_SHOW : SW_HIDE);
+    m_fFund.ShowWindow(SW_HIDE);   // chỉ một ví chính: bỏ bộ lọc theo quỹ
     m_savingsPlan.ShowWindow(p == PageSavings ? SW_SHOW : SW_HIDE);
     m_footer.ShowWindow(p == PageTxn || p == PageSavings || p == PageBudget ? SW_SHOW : SW_HIDE);
     m_deposits.ShowWindow(p == PageDeposits ? SW_SHOW : SW_HIDE);
@@ -478,7 +442,7 @@ void CFinanceView::Layout()
     m_headerH = 8 + dc.GetTextExtent(L"Ág").cy + 6;
     dc.SelectObject(&Font());
 
-    // Hàng 1: nút trang. Hàng 2: nút hành động của trang (+ bộ lọc).
+    // Hàng 1: nút trang + các nút phụ (nguồn thu, lịch sử, sửa, xóa...). Hàng 2: chỉ hai nút "+ Thu" (xanh) và "+ Chi" (đỏ) (+ bộ lọc).
     int x = kPad, y = m_headerH;
     const auto visible = PageButtons(m_page);
     auto width = [&](CButton* b) {
@@ -488,20 +452,31 @@ void CFinanceView::Layout()
         return dc.GetTextExtent(t).cx + 24;
     };
     for (int i = 0; i < PageCount; ++i) {
+        if (PageHiddenIndex(i))
+            continue;
         auto* b = static_cast<CButton*>(GetDlgItem(IDC_FV_PAGE_FIRST + i));
         const int w = width(b);
         b->MoveWindow(x, y, w, btnH);
         x += w + 2;
     }
-    y += btnH + 6;
-    x = kPad;
+    x += 24;
     for (UINT id : visible) {
+        if (id == ID_FIN_INCOME || id == ID_FIN_EXPENSE)
+            continue;
         auto* b = static_cast<CButton*>(GetDlgItem(id));
-        if (id == ID_FIN_FUNDS || id == ID_FIN_HISTORY || (m_page == PageTxn && id == ID_FIN_SPLIT))
-            x += 12;
         const int w = width(b);
         b->MoveWindow(x, y, w, btnH);
         x += w + 4;
+    }
+    y += btnH + 6;
+    x = kPad;
+    for (UINT id : visible) {
+        if (id != ID_FIN_INCOME && id != ID_FIN_EXPENSE)
+            continue;
+        auto* b = static_cast<CButton*>(GetDlgItem(id));
+        const int w = (std::max)(static_cast<int>(width(b)), 110);
+        b->MoveWindow(x, y, w, btnH + 4);
+        x += w + 8;
     }
     if (m_page == PageTxn) {
         x += 16;
@@ -559,7 +534,7 @@ void CFinanceView::OnPaint()
     dc.SetBkMode(TRANSPARENT);
     CFont* old = dc.SelectObject(&Big());
     dc.SetTextColor(kText);
-    dc.TextOutW(kPad + 4, 6, L"Tài chính");
+    dc.TextOutW(kPad + 4, 6, L"Thu-Chi");
     dc.SelectObject(old);
 }
 
@@ -571,6 +546,36 @@ HBRUSH CFinanceView::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
         return ::GetSysColorBrush(COLOR_WINDOW);
     }
     return CWnd::OnCtlColor(pDC, pWnd, nCtlColor);
+}
+
+// "+ Thu" nền xanh, "+ Chi" nền đỏ, chữ trắng đậm.
+void CFinanceView::OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpdis)
+{
+    if (nIDCtl != ID_FIN_INCOME && nIDCtl != ID_FIN_EXPENSE) {
+        CWnd::OnDrawItem(nIDCtl, lpdis);
+        return;
+    }
+    CDC* dc = CDC::FromHandle(lpdis->hDC);
+    CRect rc(lpdis->rcItem);
+    COLORREF base = nIDCtl == ID_FIN_INCOME ? RGB(30, 142, 62) : RGB(217, 48, 37);
+    if (lpdis->itemState & ODS_DISABLED)
+        base = RGB(170, 174, 178);
+    else if (lpdis->itemState & ODS_SELECTED)
+        base = nIDCtl == ID_FIN_INCOME ? RGB(20, 105, 45) : RGB(170, 32, 25);
+    dc->FillSolidRect(rc, base);
+    CString text;
+    if (CWnd* w = GetDlgItem(nIDCtl))
+        w->GetWindowTextW(text);
+    CFont* old = dc->SelectObject(&Bold());
+    dc->SetBkMode(TRANSPARENT);
+    dc->SetTextColor(RGB(255, 255, 255));
+    dc->DrawTextW(text, rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+    dc->SelectObject(old);
+    if (lpdis->itemState & ODS_FOCUS) {
+        CRect fr = rc;
+        fr.DeflateRect(3, 3);
+        dc->DrawFocusRect(fr);
+    }
 }
 
 void CFinanceView::OnPage(UINT id)
@@ -647,51 +652,62 @@ void CFinanceView::FillOverview()
     d.month = today.m;
     d.summary = m_svc.SummaryFor(today.y, today.m);
 
-    std::wstring split;
-    for (const auto& s : m_svc.Sources()) {
-        if (!s.active)
-            continue;
-        const bool done = m_svc.Repo().IsSplitDone(PeriodOf(today), s.id);
-        split += (split.empty() ? L"" : L"; ") + s.name + (done ? L": đã chia lương" : L": chưa chia lương");
-    }
-    d.splitInfo = split.empty() ? L"chưa có nguồn thu" : split;
-
-    for (const auto& b : m_svc.Budgets()) {
-        if (!b.active || b.IsSaving())
-            continue;
-        const int64_t amount = b.AmountAt(today);
-        if (amount <= 0)
-            continue;
-        d.budgets.push_back({ b.name, amount, d.summary.SpentFor(b.id), b.color });
-    }
-    for (const auto& p : m_svc.Repo().ListPlanned()) {
-        if (p.status != PlannedStatus::Planned)
-            continue;
-        COverviewPanel::PlannedRow r;
-        r.title = p.title;
-        r.due = p.due ? (p.dueMonth ? MonthLabel(p.due->y, p.due->m) : p.due->ToDisplay()) : L"";
-        r.amount = p.estimated.value_or(p.maxAmount.value_or(0));
-        r.overdue = p.due && *p.due < today;
-        if (p.fundId) {
-            if (auto f = m_svc.Repo().GetFund(*p.fundId)) {
-                r.hasFund = true;
-                r.fund = f->name;
-                r.fundBalance = f->balance;
+    // Các quỹ do Chia tiêu dùng chia cho tháng này: được chia bao nhiêu, đã chi bao nhiêu. Ví chính = tổng còn lại; Chờ chia = còn lại của tiền đang có.
+    d.netWorth = 0;
+    try {
+        auto& db = m_svc.Core().Db();
+        if (one::QueryInt(db, "SELECT COUNT(*) FROM sqlite_master WHERE name = 'fin_v_fund_balances'") > 0)
+            d.netWorth = one::QueryInt(db, "SELECT COALESCE(SUM(balance), 0) FROM fin_v_fund_balances");
+        if (one::QueryInt(db, "SELECT COUNT(*) FROM sqlite_master WHERE name IN ('bud_limits', 'bud_items')") >= 2) {
+            wchar_t mk[16];
+            swprintf_s(mk, L"%04d-%02d", today.y, today.m);
+            Date from(today.y, today.m, 1);
+            {
+                auto pf = db.Prepare("SELECT from_date FROM bud_periods WHERE month = ?1");
+                pf->Bind(1, std::wstring(mk));
+                if (pf->Step())
+                    if (auto fd = pf->GetDate(0); fd && *fd > from)
+                        from = *fd;
+            }
+            auto st = db.Prepare("SELECT i.uid, i.name, l.amount, l.alert_pct, i.kind FROM bud_limits l JOIN bud_items i ON i.uid = l.item_uid "
+                                 "WHERE l.month = ?1 ORDER BY i.sort_order, i.name");
+            st->Bind(1, std::wstring(mk));
+            std::vector<std::pair<std::wstring, COverviewPanel::QuyRow>> rows;
+            while (st->Step()) {
+                COverviewPanel::QuyRow q;
+                q.name = st->GetText(1);
+                q.allocated = st->GetInt64(2);
+                q.alertPct = st->GetInt(3);
+                q.saving = st->GetText(4) == L"saving";
+                rows.push_back({ st->GetText(0), q });
+            }
+            for (auto& r : rows) {
+                auto sp = db.Prepare("SELECT COALESCE(SUM(t.amount), 0) FROM fin_transactions t JOIN fin_budget_items fi ON fi.id = t.budget_item_id "
+                                     "WHERE t.kind = 'expense' AND fi.uid = ?1 AND substr(t.txn_date, 1, 10) >= ?2 AND substr(t.txn_date, 1, 10) <= ?3");
+                sp->Bind(1, r.first).BindDate(2, from).BindDate(3, Date(today.y, today.m, 1).LastOfMonth());
+                if (sp->Step())
+                    r.second.spent = sp->GetInt64(0);
+                if (r.second.saving)
+                    continue;   // quỹ tiết kiệm không hiện ở đây: tổng của chúng nằm ở thẻ "Tiết kiệm" / module Tiết kiệm
+                d.mainWallet += r.second.allocated - r.second.spent;
+                d.quy.push_back(r.second);
             }
         }
-        d.planned.push_back(r);
-    }
-    const auto plans = m_svc.Repo().ListSavingsPlans();
-    if (!plans.empty()) {
-        for (const auto& row : m_svc.CompareSavings(plans.front())) {
-            if (row.isToday && row.actual) {
-                d.hasSavings = true;
-                d.savingsName = plans.front().name;
-                d.savingsPlanned = row.planned;
-                d.savingsActual = *row.actual;
-            }
+        if (one::QueryInt(db, "SELECT COUNT(*) FROM sqlite_master WHERE name IN ('bud_limits', 'bud_items')") >= 2) {
+            d.savingTotal = one::QueryInt(db, "SELECT COALESCE(SUM(l.amount), 0) FROM bud_limits l JOIN bud_items i ON i.uid = l.item_uid WHERE i.kind = 'saving'") -
+                            one::QueryInt(db, "SELECT COALESCE(SUM(t.amount), 0) FROM fin_transactions t JOIN fin_budget_items fi ON fi.id = t.budget_item_id "
+                                              "JOIN bud_items i ON i.uid = fi.uid WHERE t.kind = 'expense' AND i.kind = 'saving'");
         }
+    } catch (const std::exception& ex) {
+        m_svc.Core().Log().Error(L"Không đọc được các quỹ từ Chia tiêu dùng: " + one::WhatW(ex));
     }
+    try {
+        auto& db = m_svc.Core().Db();
+        if (one::QueryInt(db, "SELECT COUNT(*) FROM pragma_table_info('sav_deposits') WHERE name = 'funded'") > 0)
+            d.savingTotal -= one::QueryInt(db, "SELECT COALESCE(SUM(principal), 0) FROM sav_deposits WHERE closed = 1 AND funded = 1");   // gốc sổ đã tất toán đã về Chờ chia
+    } catch (...) {
+    }
+    d.pending = d.netWorth - d.mainWallet - d.savingTotal;
     m_overview.SetData(std::move(d));
 }
 
@@ -701,13 +717,7 @@ void CFinanceView::FillTxn()
     const auto funds = m_svc.Funds(true);
     const auto budgets = m_svc.Budgets();
     const auto sources = m_svc.Sources();
-    auto fundName = [&](std::optional<int64_t> id) -> std::wstring {
-        if (id)
-            for (const auto& f : funds)
-                if (f.id == *id)
-                    return f.name;
-        return L"";
-    };
+    (void)funds;
     const auto txns = m_svc.Transactions(m_filterMonth < 0 ? 0 : m_filterMonth, ComboId(m_fFund));
     m_txn.SetRedraw(FALSE);
     m_txn.DeleteAllItems();
@@ -718,8 +728,6 @@ void CFinanceView::FillTxn()
         m_txn.SetItemData(i, static_cast<DWORD_PTR>(t.id));
         m_txn.SetItemText(i, 1, TxnKindLabel(t.kind).c_str());
         m_txn.SetItemText(i, 2, FormatMoney(t.amount).c_str());
-        m_txn.SetItemText(i, 3, fundName(t.fromFund).c_str());
-        m_txn.SetItemText(i, 4, fundName(t.toFund).c_str());
         std::wstring cat;
         for (const auto& b : budgets)
             if (t.budgetItem == b.id)
@@ -727,8 +735,8 @@ void CFinanceView::FillTxn()
         for (const auto& s : sources)
             if (t.incomeSource == s.id)
                 cat = s.name;
-        m_txn.SetItemText(i, 5, cat.c_str());
-        m_txn.SetItemText(i, 6, t.description.c_str());
+        m_txn.SetItemText(i, 3, cat.c_str());
+        m_txn.SetItemText(i, 4, t.description.c_str());
         if (t.kind == TxnKind::Income) in += t.amount;
         if (t.kind == TxnKind::Expense) out += t.amount;
     }
@@ -1086,7 +1094,6 @@ void CFinanceView::OnCommandRange(UINT id)
     case ID_FIN_INCOME: NewTxn(TxnKind::Income); break;
     case ID_FIN_EXPENSE: NewTxn(TxnKind::Expense); break;
     case ID_FIN_TRANSFER: NewTxn(TxnKind::Transfer); break;
-    case ID_FIN_SPLIT: Split(); break;
     case ID_FIN_TXN_EDIT: EditTxn(); break;
     case ID_FIN_TXN_DELETE: DeleteTxn(); break;
     case ID_FIN_FUNDS: m_svc.Core().Ui().EditLookup(m_svc.FundLookup()); break;
@@ -1160,10 +1167,16 @@ void CFinanceView::DeleteTxn()
     m_svc.Core().Ui().RunGuarded(L"xóa giao dịch", [&] { m_svc.DeleteTransaction(id); });
 }
 
-void CFinanceView::Split()
+void CFinanceView::OnClearAll()
 {
-    CSplitDlg dlg(m_svc, this);
-    dlg.DoModal();
+    if (AfxMessageBox(L"XÓA SẠCH toàn bộ dữ liệu Thu-Chi?\n\nGồm: mọi khoản thu, chi, các khoản chi tiêu, nguồn thu, quỹ, sổ tiết kiệm và kế hoạch.\n"
+                      L"Module Chia tiêu dùng cũng bị xóa theo vì phụ thuộc các khoản chi tiêu.\nViệc này không thể hoàn tác.",
+                      MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2) != IDYES)
+        return;
+    if (AfxMessageBox(L"Chắc chắn xóa hết? Bấm Có để xóa vĩnh viễn.", MB_YESNO | MB_ICONSTOP | MB_DEFBUTTON2) != IDYES)
+        return;
+    if (m_svc.Core().Ui().RunGuarded(L"xóa dữ liệu Thu-Chi", [&] { m_svc.ClearAllData(); }))
+        m_svc.Core().Ui().SetStatusText(L"Đã xóa toàn bộ dữ liệu Thu-Chi. Giờ bạn thêm khoản chi tiêu, nguồn thu rồi ghi thu / chi từ đầu.");
 }
 
 void CFinanceView::EditBudget(bool create)

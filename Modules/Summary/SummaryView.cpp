@@ -50,7 +50,6 @@ const COLORREF kCard = RGB(255, 255, 255);
 const COLORREF kBorder = RGB(226, 229, 235);
 const COLORREF kTrack = RGB(232, 235, 240);
 const COLORREF kStudy = RGB(236, 112, 60);
-const COLORREF kSocial = RGB(20, 150, 140);
 
 Gdiplus::Color Gc(COLORREF c, BYTE a = 255)
 {
@@ -241,7 +240,7 @@ void CReportPanel::DrawDaily(CDC& d, Gdiplus::Graphics* g, const CRect& card)
     d.SetBkMode(TRANSPARENT);
     CFont* old = d.SelectObject(&m_heading);
     d.SetTextColor(kText);
-    d.TextOutW(card.left + 18, card.top + 14, L"Từng ngày: học tập và mạng xã hội", 33);
+    d.TextOutW(card.left + 18, card.top + 14, L"Từng ngày: thời gian học tập", 29);
     // chú giải
     d.SelectObject(&m_small);
     int lx = card.right - 18;
@@ -262,14 +261,12 @@ void CReportPanel::DrawDaily(CDC& d, Gdiplus::Graphics* g, const CRect& card)
         }
         lx -= 18;
     };
-    legend(RGB(110, 114, 120), L"Hạn mức mạng xã hội", true);
-    legend(kSocial, L"Mạng xã hội", false);
     legend(kStudy, L"Học tập", false);
 
     const auto& days = m_report.daily;
-    int maxS = (std::max)(m_report.socialLimitSec, 60);
+    int maxS = 60;
     for (const auto& p : days)
-        maxS = (std::max)(maxS, (std::max)(p.studySec, p.socialSec));
+        maxS = (std::max)(maxS, p.studySec);
     const bool hours = maxS > 2 * 3600;
     // làm tròn trục lên mốc đẹp
     const int stepBase = hours ? 3600 : 900;
@@ -307,8 +304,7 @@ void CReportPanel::DrawDaily(CDC& d, Gdiplus::Graphics* g, const CRect& card)
                 if (g == nullptr)
                     d.FillSolidRect(bx, y, bw, plot.bottom - y, c);
             };
-            bar(days[static_cast<size_t>(i)].studySec, cx - bw - 1, kStudy);
-            bar(days[static_cast<size_t>(i)].socialSec, cx + 1, kSocial);
+            bar(days[static_cast<size_t>(i)].studySec, cx - bw / 2, kStudy);
             // nhãn trục X
             const auto& dt = days[static_cast<size_t>(i)].date;
             const bool show = n <= 8 || i % ((n + 9) / 10) == 0 || i == n - 1;
@@ -324,12 +320,6 @@ void CReportPanel::DrawDaily(CDC& d, Gdiplus::Graphics* g, const CRect& card)
                 CRect lr(x0 - 10, plot.bottom + 6, x0 + static_cast<int>(slot) + 10, plot.bottom + 24);
                 d.DrawTextW(b, -1, &lr, DT_CENTER | DT_SINGLELINE | DT_NOPREFIX);
             }
-        }
-        if (m_report.socialLimitSec > 0 && g) {
-            const float ly = static_cast<float>(yOf(m_report.socialLimitSec));
-            Gdiplus::Pen pen(Gc(RGB(110, 114, 120)), 1.3f);
-            pen.SetDashStyle(Gdiplus::DashStyleDash);
-            g->DrawLine(&pen, static_cast<float>(plot.left), ly, static_cast<float>(plot.right), ly);
         }
     }
     d.SelectObject(old);

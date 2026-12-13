@@ -26,7 +26,17 @@ public:
         int64_t      amount = 0, fundBalance = 0;
         bool         hasFund = false, overdue = false;
     };
+    struct QuyRow {                 // một quỹ (khoản) do module Chia tiêu dùng chia
+        std::wstring name;
+        int64_t      allocated = 0, spent = 0;
+        int          alertPct = 80;
+        bool         saving = false;
+    };
     struct Data {
+        std::vector<QuyRow>     quy;
+        int64_t                 pending = 0;     // "Chờ chia"
+        int64_t                 mainWallet = 0;  // "Ví chính" = tổng còn lại của các quỹ Chi tiêu
+        int64_t                 savingTotal = 0; // đã chuyển vào các quỹ Tiết kiệm (thuộc module Tiết kiệm)
         std::vector<Fund>       funds;
         int64_t                 netWorth = 0;
         int                     year = 0, month = 0;
@@ -65,7 +75,7 @@ public:
     BOOL CreateView(CWnd* parent, const one::ViewRequest& request);
 
     CWnd*        GetWnd() override { return this; }
-    std::wstring GetTitle() const override { return L"Tài chính"; }
+    std::wstring GetTitle() const override { return L"Thu-Chi"; }
     void         Reload() override;
     void         Navigate(const one::ViewRequest& request) override;
     one::ITableSource* GetExportTable() override;
@@ -76,6 +86,7 @@ protected:
     afx_msg BOOL OnEraseBkgnd(CDC*) { return TRUE; }
     afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
     afx_msg void OnPage(UINT id);
+    afx_msg void OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct);
     afx_msg void OnCommandRange(UINT id);
     afx_msg void OnFilterChange();
     afx_msg void OnListDblClk(UINT, NMHDR* pNMHDR, LRESULT* pResult);
@@ -125,7 +136,6 @@ private:
     void NewTxn(TxnKind kind);
     void EditTxn();
     void DeleteTxn();
-    void Split();
     void EditBudget(bool create);
     void DeleteBudget();
     void EditPlanned(bool create);
@@ -135,6 +145,7 @@ private:
     void EditSavings(bool create);
     void DeleteSavings();
     void ShowHistory();
+    afx_msg void OnClearAll();
 
     FinanceService&  m_svc;
     Page             m_page = PageOverview;

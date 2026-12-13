@@ -37,6 +37,7 @@ protected:
     afx_msg void OnEdit();
     afx_msg void OnDelete();
     afx_msg void OnPay();
+    afx_msg void OnPayAll();
     afx_msg void OnDelPayment();
     afx_msg void OnFilterChanged();
     afx_msg void OnSearchChanged();
@@ -51,6 +52,8 @@ private:
     void Layout();
     void Refresh();
     void FillPayments();
+    void UpdatePayButtons();
+    void PayDialog(bool all);
     int64_t SelectedId();
     Filter CurrentFilter();
 
